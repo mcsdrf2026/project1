@@ -193,16 +193,17 @@ end
 
 local function platform(house)
 	local groundTop = -1.75
-	local slab = part(house, "StoneMapPlatform", Vector3.new(260, 2, 240), CFrame.new(0, -3, -5), COLORS.stone, Enum.Material.Slate)
-	local surface = part(house, "DeadGrassSurface", Vector3.new(256, 0.25, 236), CFrame.new(0, groundTop - 0.125, -5), COLORS.dirt, Enum.Material.Ground)
+	-- Keep the original house footprint, with a broad walkable forest margin.
+	local slab = part(house, "StoneMapPlatform", Vector3.new(356, 2, 336), CFrame.new(0, -3, -5), COLORS.stone, Enum.Material.Slate)
+	local surface = part(house, "DeadGrassSurface", Vector3.new(352, 0.25, 332), CFrame.new(0, groundTop - 0.125, -5), COLORS.dirt, Enum.Material.Ground)
 	surface.TopSurface = Enum.SurfaceType.Smooth
 	part(house, "CrackedEntryWalk", Vector3.new(12, 0.08, 62), CFrame.new(0, groundTop + 0.04, -83), Color3.fromRGB(53, 54, 51), Enum.Material.Cobblestone)
-	part(house, "BoundaryCurb_West", Vector3.new(3, 3.5, 232), CFrame.new(-124, groundTop + 1.75, -5), COLORS.stone, Enum.Material.Rock)
-	part(house, "BoundaryCurb_East", Vector3.new(3, 3.5, 232), CFrame.new(124, groundTop + 1.75, -5), COLORS.stone, Enum.Material.Rock)
-	part(house, "BoundaryCurb_North", Vector3.new(250, 3.5, 3), CFrame.new(0, groundTop + 1.75, -119), COLORS.stone, Enum.Material.Rock)
-	part(house, "BoundaryCurb_South", Vector3.new(250, 3.5, 3), CFrame.new(0, groundTop + 1.75, 109), COLORS.stone, Enum.Material.Rock)
-	for _, x in ipairs({-124, 124}) do
-		for _, z in ipairs({-119, 109}) do
+	part(house, "BoundaryCurb_West", Vector3.new(3, 3.5, 330), CFrame.new(-176, groundTop + 1.75, -5), COLORS.stone, Enum.Material.Rock)
+	part(house, "BoundaryCurb_East", Vector3.new(3, 3.5, 330), CFrame.new(176, groundTop + 1.75, -5), COLORS.stone, Enum.Material.Rock)
+	part(house, "BoundaryCurb_North", Vector3.new(350, 3.5, 3), CFrame.new(0, groundTop + 1.75, -171), COLORS.stone, Enum.Material.Rock)
+	part(house, "BoundaryCurb_South", Vector3.new(350, 3.5, 3), CFrame.new(0, groundTop + 1.75, 161), COLORS.stone, Enum.Material.Rock)
+	for _, x in ipairs({-176, 176}) do
+		for _, z in ipairs({-171, 161}) do
 			local post = part(house, "BoundaryMarker", Vector3.new(3.5, 7, 3.5), CFrame.new(x, groundTop + 3.5, z), Color3.fromRGB(42, 45, 45), Enum.Material.Slate)
 			local cap = part(house, "BoundaryMarkerCap", Vector3.new(4.2, 0.5, 4.2), post.CFrame * CFrame.new(0, 3.6, 0), COLORS.wood, Enum.Material.Metal)
 			local glow = Instance.new("PointLight")
@@ -224,13 +225,13 @@ local function platform(house)
 		wall.CanQuery = false
 		return wall
 	end
-	for _, x in ipairs({-129, 129}) do
-		invisibleWall("PerimeterWall", Vector3.new(2, 90, 240), CFrame.new(x, 13, -5))
+	for _, x in ipairs({-179, 179}) do
+		invisibleWall("PerimeterWall", Vector3.new(2, 90, 336), CFrame.new(x, 13, -5))
 	end
-	for _, z in ipairs({-124, 114}) do
-		invisibleWall("PerimeterWall", Vector3.new(260, 90, 2), CFrame.new(0, 13, z))
+	for _, z in ipairs({-174, 164}) do
+		invisibleWall("PerimeterWall", Vector3.new(356, 90, 2), CFrame.new(0, 13, z))
 	end
-	local catchFloor = invisibleWall("InvisibleCatchFloor", Vector3.new(280, 1, 260), CFrame.new(0, -24.5, -5))
+	local catchFloor = invisibleWall("InvisibleCatchFloor", Vector3.new(380, 1, 360), CFrame.new(0, -24.5, -5))
 	catchFloor.CanTouch = true
 	return slab
 end
@@ -493,6 +494,16 @@ function HouseBuilder.Build(workspace)
 	wallZTwoDoors(first, "EastHallPartition", 8, -39, 39, 0, height, -20, 20, 7)
 	wallX(first, "WestRoomDivider", -55, -9, 0, 1, height, -32, 6)
 	wallX(first, "EastRoomDivider", 9, 55, 0, 1, height, 31, 6)
+	-- Fill room openings with interactive door panels instead of leaving large
+	-- empty rectangles through the partitions.
+	for _, x in ipairs({ -8.2, 8.2 }) do
+		for _, z in ipairs({ -20, 20 }) do
+			door(inter, "FirstFloorRoomDoor_" .. x .. "_" .. z, x, 0.7, z, 5.8, 13, math.rad(90))
+		end
+	end
+	for _, x in ipairs({ -32, 31 }) do
+		door(inter, "FirstFloorDividerDoor_" .. x, x, 0.7, 1, 5, 13)
+	end
 	exteriorTimber(first, "FirstFloorTimber", 0, -40.65, 40.65, -56.65, 56.65)
 	-- Room name plates and aged furnishing create readable landmarks.
 	furniture(first, "LivingRoomSofa", -36, 0.7, -23, 16, 3, 5, COLORS.cloth)
@@ -542,6 +553,18 @@ function HouseBuilder.Build(workspace)
 	wallZTwoDoors(second, "EastHallPartition", 8, -39, 39, y2 + 0.4, height, -20, 20, 7)
 	wallX(second, "BedroomDivider", -55, -9, y2 + 0.4, 1, height, -32, 6)
 	wallX(second, "BathroomDivider", 9, 55, y2 + 0.4, 1, height, 31, 6)
+	-- Room cutouts stay reachable, but each has a real operable panel.
+	for _, x in ipairs({ -8.2, 8.2 }) do
+		for _, z in ipairs({ -20, 20 }) do
+			local existingBedroomDoor = (x < 0 and z < 0) or (x > 0 and z > 0)
+			if not existingBedroomDoor then
+				door(inter, "SecondFloorRoomDoor_" .. x .. "_" .. z, x, y2 + 0.4, z, 5.8, 13.7, math.rad(90))
+			end
+		end
+	end
+	for _, x in ipairs({ -32, 31 }) do
+		door(inter, "SecondFloorDividerDoor_" .. x, x, y2 + 0.4, 1, 5, 13.7)
+	end
 	exteriorTimber(second, "SecondFloorTimber", y2 + 0.4, -40.65, 40.65, -56.65, 56.65)
 	furniture(second, "BedroomOneBed", -35, y2 + 0.8, -24, 15, 2.8, 9, COLORS.cloth)
 	furniture(second, "BedroomTwoBed", 34, y2 + 0.8, -24, 15, 2.8, 9, COLORS.cloth)
@@ -550,8 +573,8 @@ function HouseBuilder.Build(workspace)
 	local d1 = drawer(inter, "BedroomOneNightstandDrawer", -43, y2 + 0.8, -17)
 	local d2 = drawer(inter, "BedroomTwoNightstandDrawer", 42, y2 + 0.8, -16)
 	drawer(inter, "AtticLandingCabinetDrawer", -4, y2 + 0.8, 28)
-	door(inter, "BedroomDoorOne", -8.2, y2 + 0.4, -20, 6, 13, math.rad(90))
-	door(inter, "BedroomDoorTwo", 8.2, y2 + 0.4, 20, 6, 13, math.rad(90))
+	door(inter, "BedroomDoorOne", -8.2, y2 + 0.4, -20, 5.8, 13.7, math.rad(90))
+	door(inter, "BedroomDoorTwo", 8.2, y2 + 0.4, 20, 5.8, 13.7, math.rad(90))
 	window(second, -55.4, y2 + 8, 21, 12, 6, math.rad(90), true)
 	window(second, 55.4, y2 + 8, -21, 12, 6, math.rad(90), false)
 	part(second, "BedroomOneMattress", Vector3.new(12, 0.65, 7), CFrame.new(-35, y2 + 4.3, -24), Color3.fromRGB(75, 77, 76), Enum.Material.Fabric)

@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Modules = ReplicatedStorage:WaitForChild("Modules")
 local Config = require(Modules:WaitForChild("GameConfig"))
 local HouseBuilder = require(Modules:WaitForChild("HouseBuilder"))
+local OutdoorDecor = require(Modules:WaitForChild("OutdoorDecor"))
 
 local remoteFolder = ReplicatedStorage:FindFirstChild(Config.RemoteFolderName) or Instance.new("Folder")
 remoteFolder.Name = Config.RemoteFolderName
@@ -117,7 +118,7 @@ local function addPrompt(target, adornee, action, object)
 	if not prompt then
 		prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "HorrorPrompt"
-		prompt.HoldDuration = 0.35
+		prompt.HoldDuration = (object == "Фонарик" or object == "Батарейка") and 0 or 0.35
 		prompt.MaxActivationDistance = Config.PromptDistance
 		prompt.RequiresLineOfSight = false
 		prompt.KeyboardKeyCode = Enum.KeyCode.E
@@ -641,6 +642,14 @@ end)
 
 atmosphere()
 local house = HouseBuilder.Build(workspace)
+local decorReport = OutdoorDecor.Build(house)
+print(string.format(
+	"Outdoor decor prepared: %d lamps, %d pine trees, %d garland runs, %d animated bulbs",
+	decorReport.lamps,
+	decorReport.trees,
+	decorReport.garland,
+	decorReport.bulbs
+))
 createFlashlightPickup(house)
 for _, instance in workspace:GetDescendants() do registerTarget(instance) end
 workspace.DescendantAdded:Connect(registerTarget)

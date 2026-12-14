@@ -1,37 +1,37 @@
 # Roblox Horror Game
 
-An atmospheric exploration horror prototype set in an abandoned three-level
-house. The Luau source is organized for Rojo and embedded in the editable place
-file in `Game/`.
+An atmospheric exploration horror game set in an abandoned three-level house.
+Luau sources live beside the existing editable Roblox place in `Game/`.
 
 ## Project layout
 
-- `Game/` — editable Roblox place (`.rbxlx`).
-- `Scripts/` — server and client Luau scripts.
-- `Modules/` — shared configuration and procedural house builder.
-- `Assets/` — original model and texture assets (currently procedural geometry).
-- `Sounds/` — licensed audio assets (none included yet).
-- `Backups/` — dated copies before major edits.
-- `Documentation/` — status, controls, and implementation notes.
-- `default.project.json` — Rojo source mapping for rebuilding the place.
+- `Game/` — main editable Roblox place (`.rbxlx`).
+- `Scripts/` — server, client, and place synchronization scripts.
+- `Modules/` — house builder, shared settings, and optional outdoor decorations.
+- `Assets/` — asset notes and source resources.
+- `Sounds/` — licensed audio resources.
+- `Backups/` — dated project backups.
+- `Documentation/` — implementation and test status.
+- `default.project.json` — Rojo source mapping.
 
-The place includes the shared modules and server/client scripts. The server
-builds the house when a play session starts. This environment could not open
-Roblox Studio or run a Play Test, so runtime behavior and Studio compatibility
-remain unverified.
+The server builds the house during Play. The saved place contains the gameplay
+scripts; the generated Workspace is not stored as a static map preview.
 
 ## Controls
 
-- `F` — toggle flashlight.
-- `E` / proximity prompt — collect batteries and open or close doors and drawers.
-- Touch devices get a flashlight button and Roblox proximity prompt controls.
+- `F` — toggle the flashlight.
+- `E` / proximity prompt — collect batteries and open doors or drawers.
+- Touch devices use the flashlight button and Roblox proximity prompts.
 
-## Rebuilding with Rojo
+## Updating the existing place
 
-The current `.rbxlx` can be rebuilt from source with `Scripts/BuildPlace.ps1`.
-If Rojo is available, run `rojo build default.project.json --output Game/Roblox_Horror_Game.rbxlx` instead.
-The generated place contains `Modules` in `ReplicatedStorage`, the server
-bootstrap in `ServerScriptService`, and the client controller in
-`StarterPlayerScripts`.
+Run `Scripts/BuildPlace.ps1` to synchronize Luau files into the existing
+`.rbxlx` while preserving its saved services and assets. It delegates to
+`Scripts/SyncPlaceSources.ps1`; it does not create a blank place. Toolbox models
+are stored inside the Roblox place under `ServerStorage/AssetTemplates`.
 
-See `Documentation/ProjectStatus.md` for verified items and remaining work.
+For Rojo, run `rojo build default.project.json --output Game/Roblox_Horror_Game.rbxlx`
+only when a source-only rebuild is intended; model templates stored in Studio
+must be imported separately.
+
+See `Documentation/ProjectStatus.md` for verified work and remaining steps.

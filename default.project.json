@@ -20,6 +20,9 @@
         "$className": "StarterPlayerScripts",
         "PlayerController": {
           "$path": "Scripts/ClientController.client.lua"
+        },
+        "HolidayLights": {
+          "$path": "Scripts/HolidayLights.client.lua"
         }
       }
     }
