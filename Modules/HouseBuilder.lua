@@ -244,6 +244,224 @@ local function deadTree(parent, x, y, z, scale, bend)
 	end
 end
 
+local function cylinderBetween(parent, name, startPoint, endPoint, radius, color, material)
+	local delta = endPoint - startPoint
+	local axis = delta.Unit
+	local referenceUp = math.abs(axis:Dot(Vector3.yAxis)) > 0.98 and Vector3.xAxis or Vector3.yAxis
+	local up = (referenceUp - axis * axis:Dot(referenceUp)).Unit
+	local partInstance = Instance.new("Part")
+	partInstance.Name = name
+	partInstance.Shape = Enum.PartType.Cylinder
+	partInstance.Size = Vector3.new(delta.Magnitude, radius * 2, radius * 2)
+	partInstance.CFrame = CFrame.fromMatrix((startPoint + endPoint) / 2, axis, up, axis:Cross(up))
+	partInstance.Anchored = true
+	partInstance.TopSurface = Enum.SurfaceType.Smooth
+	partInstance.BottomSurface = Enum.SurfaceType.Smooth
+	partInstance.Material = material
+	partInstance.Color = color
+	partInstance.CastShadow = true
+	partInstance.Parent = parent
+	return partInstance
+end
+
+local function forestTree(parent, index, x, z, rng)
+	local model = Instance.new("Model")
+	model.Name = string.format("ForestTree_%02d", index)
+	model.Parent = parent
+	local groundY = -1.75
+	local height = rng:NextNumber(17, 27)
+	local lean = Vector3.new(rng:NextNumber(-1.3, 1.3), 0, rng:NextNumber(-1.3, 1.3))
+	local trunkColor = Color3.fromRGB(rng:NextInteger(30, 44), rng:NextInteger(28, 38), rng:NextInteger(25, 33))
+	local trunk = cylinderBetween(model, "CollidableOldTrunk", Vector3.new(x, groundY, z), Vector3.new(x, groundY + height, z) + lean, rng:NextNumber(0.72, 1.15), trunkColor, Enum.Material.Wood)
+	trunk.CanCollide = true
+	trunk.CanTouch = false
+	trunk.CanQuery = true
+
+	local crownY = groundY + height * 0.72
+	for branch = 1, 2 do
+		local side = branch == 1 and -1 or 1
+		local startPoint = Vector3.new(x, crownY - rng:NextNumber(0, 2), z) + lean * 0.65
+		local endPoint = startPoint + Vector3.new(side * rng:NextNumber(4.5, 7.5), rng:NextNumber(3.5, 6.2), rng:NextNumber(-2.8, 2.8))
+		local limb = cylinderBetween(model, "BareBranch", startPoint, endPoint, rng:NextNumber(0.24, 0.38), trunkColor, Enum.Material.Wood)
+		limb.CanCollide = false
+		limb.CanTouch = false
+		limb.CanQuery = false
+	end
+
+	local foliage = {
+		Color3.fromRGB(24, 33, 30),
+		Color3.fromRGB(29, 39, 34),
+		Color3.fromRGB(35, 40, 34),
+		Color3.fromRGB(31, 36, 37),
+	}
+	local canopySize = rng:NextNumber(4.7, 7)
+	for leaf = 1, 2 do
+		local offset = leaf == 1 and Vector3.new(0, 0, 0) or Vector3.new(rng:NextNumber(-2.5, 2.5), rng:NextNumber(-1.4, 1.4), rng:NextNumber(-2.5, 2.5))
+		local crown = Instance.new("Part")
+		crown.Name = "NonCollidingDarkCanopy"
+		crown.Shape = Enum.PartType.Ball
+		local scale = leaf == 1 and 1.12 or rng:NextNumber(0.68, 0.92)
+		crown.Size = Vector3.new(canopySize * scale, canopySize * scale * rng:NextNumber(0.78, 1.15), canopySize * scale)
+		crown.CFrame = CFrame.new(x, groundY + height * 0.83, z) * CFrame.new(offset)
+		crown.Anchored = true
+		crown.CanCollide = false
+		crown.CanTouch = false
+		crown.CanQuery = false
+		crown.CastShadow = true
+		crown.Material = Enum.Material.Grass
+		crown.Color = foliage[rng:NextInteger(1, #foliage)]
+		crown.Parent = model
+	end
+	return model
+end
+
+local LAMP_POST_POSITIONS = {
+	{-69, -54}, {69, -54}, {-69, -2}, {69, -2}, {-69, 50}, {69, 50},
+	{-32, -104}, {32, -104}, {-44, 88}, {44, 88},
+}
+
+local function forest(parent)
+	local folder = Instance.new("Folder")
+	folder.Name = "DenseSpookyForest"
+	folder.Parent = parent
+	local rng = Random.new(54129)
+	local index = 0
+	local function addTree(x, z)
+		if index >= 90 then return end
+		x += rng:NextNumber(-3.5, 3.5)
+		z += rng:NextNumber(-3.5, 3.5)
+		-- Keep the house perimeter clear and leave an unobstructed front path to spawn.
+		if math.abs(x) < 64 and z > -48 and z < 48 then return end
+		if math.abs(x) < 15 and z > -118 and z < -43 then return end
+		if math.abs(x) < 16 and z > -57 and z < -38 then return end
+		for _, position in ipairs(LAMP_POST_POSITIONS) do
+			if (x - position[1]) ^ 2 + (z - position[2]) ^ 2 < 7 ^ 2 then return end
+		end
+		if rng:NextNumber() < 0.18 then return end
+		index += 1
+		forestTree(folder, index, x, z, rng)
+	end
+
+	-- Close flanking stands, with a second ragged row behind each side.
+	for _, x in ipairs({-112, -98, -84, 84, 98, 112}) do
+		for _, z in ipairs({-101, -78, -55, -31, -7, 17, 41, 65, 89, 106}) do
+			addTree(x, z)
+		end
+	end
+	-- North and south bands close the sight lines without crowding the entrance.
+	for _, z in ipairs({-110, -94, -77, 58, 75, 92, 107}) do
+		for _, x in ipairs({-73, -50, -27, 0, 27, 50, 73}) do
+			addTree(x, z)
+		end
+	end
+	return folder, index
+end
+
+local function lampPost(parent, index, x, z)
+	local model = Instance.new("Model")
+	model.Name = string.format("AgedLampPost_%02d", index)
+	model.Parent = parent
+	local groundY = -1.75
+	local darkIron = Color3.fromRGB(30, 35, 36)
+	local wornIron = Color3.fromRGB(54, 59, 57)
+	local glass = Color3.fromRGB(132, 151, 148)
+
+	local base = Instance.new("Part")
+	base.Name = "FlaredIronFoot"
+	base.Shape = Enum.PartType.Cylinder
+	base.Size = Vector3.new(0.75, 1.8, 1.8)
+	base.CFrame = CFrame.new(x, groundY + 0.375, z) * CFrame.Angles(0, 0, math.rad(90))
+	base.Anchored = true
+	base.Material = Enum.Material.Metal
+	base.Color = darkIron
+	base.Parent = model
+
+	local shaft = Instance.new("Part")
+	shaft.Name = "AgedCastIronShaft"
+	shaft.Shape = Enum.PartType.Cylinder
+	shaft.Size = Vector3.new(10.2, 0.5, 0.5)
+	shaft.CFrame = CFrame.new(x, groundY + 5.9, z) * CFrame.Angles(0, 0, math.rad(90))
+	shaft.Anchored = true
+	shaft.Material = Enum.Material.Metal
+	shaft.Color = wornIron
+	shaft.Parent = model
+
+	for collarIndex, yOffset in ipairs({1.05, 9.8}) do
+		local collar = Instance.new("Part")
+		collar.Name = collarIndex == 1 and "LowerIronCollar" or "UpperIronCollar"
+		collar.Shape = Enum.PartType.Cylinder
+		collar.Size = Vector3.new(0.34, collarIndex == 1 and 0.9 or 0.76, collarIndex == 1 and 0.9 or 0.76)
+		collar.CFrame = CFrame.new(x, groundY + yOffset, z) * CFrame.Angles(0, 0, math.rad(90))
+		collar.Anchored = true
+		collar.Material = Enum.Material.Metal
+		collar.Color = darkIron
+		collar.Parent = model
+	end
+
+	-- Aim each curved support back toward the house-side walking route.
+	local towardHouse = Vector3.new(-x, 0, -z).Unit
+	local lanternCenter = Vector3.new(x, groundY + 10.55, z) + towardHouse * 1.35
+	cylinderBetween(model, "CurvedLampArm", Vector3.new(x, groundY + 10.25, z), lanternCenter + Vector3.new(0, -0.12, 0), 0.13, wornIron, Enum.Material.Metal)
+
+	local housing = Instance.new("Part")
+	housing.Name = "IronLanternHousing"
+	housing.Size = Vector3.new(2, 0.24, 1.45)
+	housing.CFrame = CFrame.new(lanternCenter + Vector3.new(0, 1.08, 0))
+	housing.Anchored = true
+	housing.Material = Enum.Material.Metal
+	housing.Color = darkIron
+	housing.Parent = model
+
+	local lens = Instance.new("Part")
+	lens.Name = "DirtyGlassLantern"
+	lens.Shape = Enum.PartType.Ball
+	lens.Size = Vector3.new(0.9, 1.25, 0.9)
+	lens.CFrame = CFrame.new(lanternCenter + Vector3.new(0, 0.32, 0))
+	lens.Anchored = true
+	lens.CanCollide = false
+	lens.CanTouch = false
+	lens.Material = Enum.Material.Glass
+	lens.Transparency = 0.25
+	lens.Color = glass
+	lens.CastShadow = false
+	lens.Parent = model
+	for _, side in ipairs({-1, 1}) do
+		local cage = part(model, "ProtectiveLanternCage", Vector3.new(0.09, 1.35, 0.09), CFrame.new(lanternCenter + Vector3.new(side * 0.64, 0.28, side * 0.46)), wornIron, Enum.Material.Metal)
+		cage.CanCollide = false
+	end
+	local lowerRim = part(model, "LanternLowerIronRim", Vector3.new(1.5, 0.16, 1.15), CFrame.new(lanternCenter + Vector3.new(0, -0.4, 0)), darkIron, Enum.Material.Metal)
+	lowerRim.CanCollide = false
+
+	local pointLight = Instance.new("PointLight")
+	pointLight.Name = "DimSicklyGlow"
+	pointLight.Color = Color3.fromRGB(177, 184, 159)
+	pointLight.Brightness = 0.8
+	pointLight.Range = 16
+	pointLight.Shadows = index == 1 or index == 6
+	pointLight.Parent = lens
+
+	local downLight = Instance.new("SpotLight")
+	downLight.Name = "PathwayPoolOfLight"
+	downLight.Color = Color3.fromRGB(183, 187, 166)
+	downLight.Brightness = 1.2
+	downLight.Range = 25
+	downLight.Angle = 82
+	downLight.Face = Enum.NormalId.Bottom
+	downLight.Shadows = index == 1 or index == 6
+	downLight.Parent = housing
+	return model
+end
+
+local function houseLampPosts(house)
+	local folder = Instance.new("Folder")
+	folder.Name = "AgedPerimeterLampPosts"
+	folder.Parent = house
+	for index, position in ipairs(LAMP_POST_POSITIONS) do
+		lampPost(folder, index, position[1], position[2])
+	end
+	return folder
+end
+
 function HouseBuilder.Build(workspace)
 	local previous = workspace:FindFirstChild("House")
 	if previous then previous:Destroy() end
@@ -262,6 +480,8 @@ function HouseBuilder.Build(workspace)
 	deadTree(house, 94, -1.75, -83, 1.05, 15)
 	deadTree(house, -96, -1.75, 61, 0.9, 8)
 	deadTree(house, 96, -1.75, 67, 1.15, -10)
+	forest(house)
+	houseLampPosts(house)
 	part(first, "Foundation", Vector3.new(116, 2, 84), CFrame.new(0, -1, 0), COLORS.metal, Enum.Material.Slate)
 	part(first, "FirstFloorBoards", Vector3.new(112, 0.7, 80), CFrame.new(0, 0.35, 0), COLORS.wood, Enum.Material.WoodPlanks)
 	wallX(first, "FrontWall", -56, 56, 0, -40, height, 0, 10)
@@ -298,7 +518,8 @@ function HouseBuilder.Build(workspace)
 	battery(inter, 21, 9.7, 19)
 	door(inter, "FrontDoor", 0, 0.7, -39.2, 9, 13)
 	stairs(first, "MainStaircase", 0, 0.7, -30, 23, 0.65, 1.6, 9, 1)
-	part(second, "MainStairLanding", Vector3.new(9, 0.8, 1.14), CFrame.new(0, 16, 7.43), COLORS.woodLight, Enum.Material.WoodPlanks)
+	-- Slight overlap with both the top tread and the south floor avoids a seam at the landing.
+	part(second, "MainStairLanding", Vector3.new(9, 0.8, 1.4), CFrame.new(0, 16, 7.45), COLORS.woodLight, Enum.Material.WoodPlanks)
 
 	local y2 = floorGap
 	-- Leave a stairwell void above the main stairs; the stair flight reaches the
@@ -307,6 +528,12 @@ function HouseBuilder.Build(workspace)
 	part(second, "SecondFloorBoards_South", Vector3.new(112, 0.8, 32), CFrame.new(0, y2, 24), COLORS.wood, Enum.Material.WoodPlanks)
 	part(second, "SecondFloorBoards_West", Vector3.new(52, 0.8, 40), CFrame.new(-30, y2, -12), COLORS.wood, Enum.Material.WoodPlanks)
 	part(second, "SecondFloorBoards_East", Vector3.new(52, 0.8, 40), CFrame.new(30, y2, -12), COLORS.wood, Enum.Material.WoodPlanks)
+	-- Low solid guards prevent stepping sideways into the stairwell from the hall.
+	-- The south end remains open so the upper tread joins the landing unobstructed.
+	for _, x in ipairs({-4.15, 4.15}) do
+		part(second, "MainStairwellSideGuard", Vector3.new(0.3, 3.5, 38.8), CFrame.new(x, y2 + 2.15, -12.6), COLORS.wood, Enum.Material.Wood)
+	end
+	part(second, "MainStairwellEndGuard", Vector3.new(8.6, 3.5, 0.3), CFrame.new(0, y2 + 2.15, -32.15), COLORS.wood, Enum.Material.Wood)
 	wallX(second, "FrontWall", -56, 56, y2 + 0.4, -40, height, 0, 10)
 	wallX(second, "RearWall", -56, 56, y2 + 0.4, 40, height)
 	wallZ(second, "WestWall", -56, -40, 40, y2 + 0.4, height)
@@ -323,7 +550,7 @@ function HouseBuilder.Build(workspace)
 	local d1 = drawer(inter, "BedroomOneNightstandDrawer", -43, y2 + 0.8, -17)
 	local d2 = drawer(inter, "BedroomTwoNightstandDrawer", 42, y2 + 0.8, -16)
 	drawer(inter, "AtticLandingCabinetDrawer", -4, y2 + 0.8, 28)
-	door(inter, "BedroomDoorOne", -8.2, y2 + 0.4, -18, 6, 13, math.rad(90))
+	door(inter, "BedroomDoorOne", -8.2, y2 + 0.4, -20, 6, 13, math.rad(90))
 	door(inter, "BedroomDoorTwo", 8.2, y2 + 0.4, 20, 6, 13, math.rad(90))
 	window(second, -55.4, y2 + 8, 21, 12, 6, math.rad(90), true)
 	window(second, 55.4, y2 + 8, -21, 12, 6, math.rad(90), false)
@@ -337,13 +564,19 @@ function HouseBuilder.Build(workspace)
 	furniture(second, "BathroomToiletBase", 21, y2 + 0.8, 28, 3.2, 2.4, 4, Color3.fromRGB(80, 84, 82))
 	lamp(second, -17, y2 + 0.8, -30, Color3.fromRGB(168, 155, 139))
 	lamp(second, 17, y2 + 0.8, 30, Color3.fromRGB(141, 158, 167))
-	stairs(second, "AtticStairs", 0, y2 + 0.4, 35, 27, 0.63, 1, 7, -1)
+	-- The last tread reaches the attic floor top instead of leaving an oversized final step.
+	stairs(second, "AtticStairs", 0, y2 + 0.4, 35, 27, (18 - 0.65) / 26, 1, 7, -1)
 
 	local y3 = 34
 	-- Open the attic stairwell through the floor so the upper flight is walkable.
 	part(attic, "AtticFloor_North", Vector3.new(108, 0.8, 48), CFrame.new(0, y3, -16), COLORS.wood, Enum.Material.WoodPlanks)
 	part(attic, "AtticFloor_West", Vector3.new(50.8, 0.8, 32), CFrame.new(-28.6, y3, 24), COLORS.wood, Enum.Material.WoodPlanks)
 	part(attic, "AtticFloor_East", Vector3.new(50.8, 0.8, 32), CFrame.new(28.6, y3, 24), COLORS.wood, Enum.Material.WoodPlanks)
+	part(attic, "AtticFloor_StairwellRearCap", Vector3.new(6.6, 0.8, 5.2), CFrame.new(0, y3, 37.5), COLORS.wood, Enum.Material.WoodPlanks)
+	for _, x in ipairs({-3.35, 3.35}) do
+		part(attic, "AtticStairwellSideGuard", Vector3.new(0.3, 3.5, 27), CFrame.new(x, y3 + 2.15, 21.5), COLORS.wood, Enum.Material.Wood)
+	end
+	part(attic, "AtticStairwellEndGuard", Vector3.new(7, 3.5, 0.3), CFrame.new(0, y3 + 2.15, 35.15), COLORS.wood, Enum.Material.Wood)
 	-- Low eaves, exposed rafters, and cramped storage corners.
 	for i = -5, 5 do
 		local x = i * 9

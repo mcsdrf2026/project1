@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
+local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("GameConfig"))
@@ -77,6 +78,21 @@ touchToggle.Visible = game:GetService("UserInputService").TouchEnabled
 touchToggle.Parent = screen
 local touchCorner = Instance.new("UICorner"); touchCorner.CornerRadius = UDim.new(0, 5); touchCorner.Parent = touchToggle
 
+local hint = Instance.new("TextLabel")
+hint.Name = "FlashlightHint"
+hint.AnchorPoint = Vector2.new(0.5, 1)
+hint.Position = UDim2.new(0.5, 0, 1, -22)
+hint.Size = UDim2.fromOffset(390, 24)
+hint.BackgroundTransparency = 1
+hint.Font = Enum.Font.GothamMedium
+hint.TextSize = 13
+hint.TextColor3 = Color3.fromRGB(194, 204, 205)
+hint.TextStrokeColor3 = Color3.fromRGB(5, 8, 10)
+hint.TextStrokeTransparency = 0.38
+hint.Text = "Нажмите F, чтобы использовать фонарик"
+hint.Visible = false
+hint.Parent = screen
+
 local function renderState()
 	local ratio = math.clamp(state.charge / Config.MaximumCharge, 0, 1)
 	fill.Size = UDim2.fromScale(ratio, 1)
@@ -85,6 +101,8 @@ local function renderState()
 	title.Text = string.format("ФОНАРИК  ·  %s  ·  %d%%", status, math.floor(state.charge + 0.5))
 	count.Text = string.format("E — взаимодействовать     Найдено батарей: %d", state.batteries)
 	touchToggle.Text = not state.hasFlashlight and "НАЙТИ ФОНАРИК" or (state.flashlightOn and "ВЫКЛЮЧИТЬ" or "ФОНАРЬ")
+	hint.Visible = state.hasFlashlight
+	hint.Text = state.flashlightOn and "Нажмите F, чтобы выключить фонарик" or "Нажмите F, чтобы использовать фонарик"
 end
 
 local function requestToggle()
@@ -104,6 +122,18 @@ remote.OnClientEvent:Connect(function(payload)
 	state.hasFlashlight = payload.hasFlashlight == true
 	state.flashlightOn = payload.flashlightOn == true
 	renderState()
+end)
+
+remote:FireServer("ClientReady")
+
+local nextAimUpdate = 0
+RunService.RenderStepped:Connect(function()
+	if not state.hasFlashlight or not state.flashlightOn then return end
+	local now = os.clock()
+	if now < nextAimUpdate then return end
+	nextAimUpdate = now + Config.FlashlightAimInterval
+	local camera = workspace.CurrentCamera
+	if camera then remote:FireServer("AimFlashlight", camera.CFrame.LookVector) end
 end)
 
 renderState()

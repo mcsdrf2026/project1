@@ -21,6 +21,8 @@ local states = {}
 local promptHooks = setmetatable({}, { __mode = "k" })
 local coolDowns = setmetatable({}, { __mode = "k" })
 local closedCFrames = setmetatable({}, { __mode = "k" })
+local toolHooks = setmetatable({}, { __mode = "k" })
+local AIM_INTERVAL = 0.1
 
 local function atmosphere()
 	Lighting.ClockTime = 1.2
@@ -60,6 +62,9 @@ end
 local function sendState(player)
 	local state = states[player]
 	if state and player.Parent == Players then
+		player:SetAttribute("FlashlightCharge", math.floor(state.charge + 0.5))
+		player:SetAttribute("BatteriesFound", state.batteries)
+		player:SetAttribute("HasFlashlight", state.hasFlashlight)
 		remote:FireClient(player, {
 			kind = "State",
 			charge = math.floor(state.charge + 0.5),
@@ -70,8 +75,15 @@ local function sendState(player)
 	end
 end
 
-local function rootPosition(player)
+local function livingCharacter(player)
 	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not character or not character.Parent or not humanoid or humanoid.Health <= 0 then return nil end
+	return character, humanoid
+end
+
+local function rootPosition(player)
+	local character = livingCharacter(player)
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	return root and root.Position
 end
@@ -228,7 +240,15 @@ local function buildFlashlightTool(sourceModel)
 	tool.RequiresHandle = true
 	tool.CanBeDropped = false
 	tool.ManualActivationOnly = true
-	local sourcePrimary = sourceModel.PrimaryPart or sourceModel:FindFirstChildWhichIsA("BasePart", true)
+	local sourcePrimary = sourceModel:IsA("BasePart") and sourceModel
+		or sourceModel.PrimaryPart or sourceModel:FindFirstChildWhichIsA("BasePart", true)
+	local sourceMuzzle = sourceModel:FindFirstChild("BeamOrigin", true)
+		or sourceModel:FindFirstChild("Muzzle", true)
+		or sourceModel:FindFirstChild("LightAttachment", true)
+	local muzzleCFrame
+	if sourceMuzzle and sourceMuzzle:IsA("Attachment") and sourcePrimary then
+		muzzleCFrame = sourcePrimary.CFrame:ToObjectSpace(sourceMuzzle.WorldCFrame)
+	end
 	local sourceParts = {}
 	for _, descendant in sourceModel:GetDescendants() do
 		if descendant:IsA("BasePart") then table.insert(sourceParts, descendant) end
@@ -240,6 +260,12 @@ local function buildFlashlightTool(sourceModel)
 	for _, original in sourceParts do
 		local clone = original:Clone()
 		removeUntrustedBehavior(clone)
+		-- Every BasePart is copied once and welded below, including nested source parts.
+		for _, descendant in clone:GetDescendants() do
+			if descendant:IsA("BasePart") or descendant:IsA("Attachment") then
+				descendant:Destroy()
+			end
+		end
 		clone.Anchored = false
 		clone.CanCollide = false
 		clone.CanTouch = false
@@ -264,10 +290,12 @@ local function buildFlashlightTool(sourceModel)
 			weld.Parent = handle
 		end
 	end
-	tool.Grip = CFrame.new(0, -0.15, -0.55) * CFrame.Angles(math.rad(90), 0, 0)
+	local customGrip = sourceModel:GetAttribute("ToolGrip")
+	tool.Grip = typeof(customGrip) == "CFrame" and customGrip
+		or CFrame.new(0, -0.15, -0.55) * CFrame.Angles(math.rad(90), 0, 0)
 	local emitter = Instance.new("Attachment")
 	emitter.Name = "BeamOrigin"
-	emitter.CFrame = CFrame.new(0, 0, -math.max(handle.Size.Z / 2, 0.3))
+	emitter.CFrame = muzzleCFrame or CFrame.new(0, 0, -math.max(handle.Size.Z / 2, 0.3))
 	emitter.Parent = handle
 	local beam = Instance.new("SpotLight")
 	beam.Name = "FlashlightBeam"
@@ -285,17 +313,60 @@ end
 local function findPlayerTool(player)
 	local character = player.Character
 	local backpack = player:FindFirstChildOfClass("Backpack")
-	for _, container in ipairs({character, backpack}) do
-		local tool = container and container:FindFirstChild(Config.FlashlightToolName)
-		if tool and tool:IsA("Tool") then return tool end
-	end
+	local equipped = character and character:FindFirstChild(Config.FlashlightToolName)
+	if equipped and equipped:IsA("Tool") then return equipped end
+	local stored = backpack and backpack:FindFirstChild(Config.FlashlightToolName)
+	if stored and stored:IsA("Tool") then return stored end
 	return nil
 end
 
-local function setFlashlightEnabled(player, enabled)
-	local tool = findPlayerTool(player)
+local function setToolEnabled(tool, enabled)
 	local beam = tool and tool:FindFirstChild("FlashlightBeam", true)
 	if beam and beam:IsA("SpotLight") then beam.Enabled = enabled end
+end
+
+local function setFlashlightEnabled(player, enabled)
+	setToolEnabled(findPlayerTool(player), enabled)
+end
+
+local function aimTool(tool, direction)
+	local emitter = tool and tool:FindFirstChild("BeamOrigin", true)
+	local handle = emitter and emitter.Parent
+	if not emitter or not emitter:IsA("Attachment") or not handle or not handle:IsA("BasePart") then return end
+	-- Keep the light at the physical lens; camera aim controls only its direction.
+	local origin = handle.CFrame:PointToWorldSpace(emitter.Position)
+	local up = math.abs(direction:Dot(Vector3.yAxis)) > 0.98 and Vector3.zAxis or Vector3.yAxis
+	emitter.CFrame = handle.CFrame:ToObjectSpace(CFrame.lookAt(origin, origin + direction, up))
+end
+
+local function hookFlashlightTool(player, tool)
+	if toolHooks[tool] then return end
+	toolHooks[tool] = true
+	tool.Unequipped:Connect(function()
+		setToolEnabled(tool, false)
+		local state = states[player]
+		if state and state.tool == tool then
+			state.flashlightOn = false
+			sendState(player)
+		end
+	end)
+end
+
+local function ensurePlayerTool(player, sourceModel)
+	local state = states[player]
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	if not state or not backpack then return nil end
+	local tool = findPlayerTool(player)
+	if not tool then
+		local source = sourceModel or resolveFlashlightModel()
+		tool = buildFlashlightTool(source)
+		if not sourceModel then source:Destroy() end
+		if not tool then return nil end
+		tool.Parent = backpack
+	end
+	state.tool = tool
+	hookFlashlightTool(player, tool)
+	return tool
 end
 
 local function createFlashlightPickup(house)
@@ -388,30 +459,15 @@ local function onPrompt(player, prompt, target, kind)
 		animateDoor(target)
 	elseif kind == "FlashlightPickup" then
 		local state = states[player]
-		local backpack = player:FindFirstChildOfClass("Backpack")
-		if not state or state.hasFlashlight or not backpack or target:GetAttribute("Claimed") then return end
-		target:SetAttribute("Claimed", true)
-		local tool = buildFlashlightTool(target)
-		if not tool then target:SetAttribute("Claimed", false); return end
+		local character, humanoid = livingCharacter(player)
+		if not state or state.hasFlashlight or not character or not target.Parent then return end
+		local tool = ensurePlayerTool(player, target)
+		if not tool then return end
 		state.hasFlashlight = true
-		player:SetAttribute("HasFlashlight", true)
-		local starterGear = player:FindFirstChild("StarterGear")
-		if starterGear then tool:Clone().Parent = starterGear end
-		tool.Unequipped:Connect(function()
-			local currentState = states[player]
-			if currentState then
-				currentState.flashlightOn = false
-				setFlashlightEnabled(player, false)
-				sendState(player)
-			end
-		end)
-		tool.Parent = backpack
-		target:Destroy()
-		task.defer(function()
-			local character = player.Character
-			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-			if humanoid and tool.Parent == backpack then humanoid:EquipTool(tool) end
-		end)
+		state.flashlightOn = false
+		setToolEnabled(tool, false)
+		humanoid:EquipTool(tool)
+		-- The shared pickup remains so every player can collect their own flashlight.
 		sendState(player)
 	end
 end
@@ -445,21 +501,63 @@ local function registerTarget(instance)
 	end
 end
 
+local function onCharacterAdded(player, character)
+	local state = states[player]
+	if not state then return end
+	state.flashlightOn = false
+	state.aimDirection = nil
+	setToolEnabled(state.tool, false)
+	state.tool = nil
+	sendState(player)
+	task.spawn(function()
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		local backpack = player:WaitForChild("Backpack", 10)
+		if not humanoid or not humanoid:IsA("Humanoid") or not backpack
+			or player.Character ~= character or states[player] ~= state then return end
+		humanoid.Died:Connect(function()
+			if player.Character ~= character or states[player] ~= state then return end
+			state.flashlightOn = false
+			setToolEnabled(state.tool, false)
+			sendState(player)
+		end)
+		-- Ownership/charge live in state; create a freshly hooked Tool after each death.
+		-- StarterGear copies carry no event connections and can otherwise become stale.
+		local starterGear = player:FindFirstChild("StarterGear")
+		if starterGear then
+			for _, item in starterGear:GetChildren() do
+				if item:IsA("Tool") and item.Name == Config.FlashlightToolName then item:Destroy() end
+			end
+		end
+		if state.hasFlashlight and humanoid.Health > 0 then
+			for _, container in {character, backpack} do
+				for _, item in container:GetChildren() do
+					if item:IsA("Tool") and item.Name == Config.FlashlightToolName then item:Destroy() end
+				end
+			end
+			local tool = ensurePlayerTool(player)
+			if tool then humanoid:EquipTool(tool) end
+		end
+		sendState(player)
+	end)
+end
+
 local function addPlayer(player)
-	states[player] = { charge = Config.StartingCharge, batteries = 0, hasFlashlight = false, flashlightOn = false, lastToggle = 0, lastSync = 0, lastAttributeSync = 0 }
+	states[player] = { charge = Config.StartingCharge, batteries = 0, hasFlashlight = false, flashlightOn = false,
+		lastToggle = -math.huge, lastSync = 0, lastAim = -math.huge, lastReady = -math.huge }
 	player:SetAttribute("FlashlightCharge", Config.StartingCharge)
 	player:SetAttribute("BatteriesFound", 0)
 	player:SetAttribute("HasFlashlight", false)
 	player.CharacterAdded:Connect(function(character)
-		task.delay(0.4, function()
-			local state = states[player]
-			local backpack = player:FindFirstChildOfClass("Backpack")
-			local tool = backpack and backpack:FindFirstChild(Config.FlashlightToolName)
-			local humanoid = character:FindFirstChildOfClass("Humanoid")
-			if state and state.hasFlashlight and tool and humanoid then humanoid:EquipTool(tool) end
-		end)
+		onCharacterAdded(player, character)
 	end)
-	task.delay(1, function() sendState(player) end)
+	player.CharacterRemoving:Connect(function()
+		local state = states[player]
+		if not state then return end
+		state.flashlightOn = false
+		setToolEnabled(state.tool, false)
+		sendState(player)
+	end)
+	if player.Character then onCharacterAdded(player, player.Character) end
 end
 
 Players.PlayerAdded:Connect(addPlayer)
@@ -469,18 +567,48 @@ Players.PlayerRemoving:Connect(function(player)
 	coolDowns[player] = nil
 end)
 
-remote.OnServerEvent:Connect(function(player, action)
-	if action ~= "ToggleFlashlight" then return end
+remote.OnServerEvent:Connect(function(player, action, direction)
 	local state = states[player]
-	if not state or not state.hasFlashlight then return end
+	if not state then return end
 	local now = os.clock()
+	if action == "ClientReady" then
+		if now - state.lastReady < 0.5 then return end
+		state.lastReady = now
+		sendState(player)
+		return
+	end
+	if not state.hasFlashlight then return end
+	local character, humanoid = livingCharacter(player)
+	if not character then return end
+	if action == "AimFlashlight" then
+		if now - state.lastAim < AIM_INTERVAL or typeof(direction) ~= "Vector3" then return end
+		state.lastAim = now
+		if direction.X ~= direction.X or direction.Y ~= direction.Y or direction.Z ~= direction.Z
+			or math.abs(direction.X) == math.huge or math.abs(direction.Y) == math.huge
+			or math.abs(direction.Z) == math.huge then return end
+		local magnitude = direction.Magnitude
+		if magnitude < 0.5 or magnitude > 1.5 then return end
+		local tool = findPlayerTool(player)
+		if not tool or tool.Parent ~= character then return end
+		state.aimDirection = direction.Unit
+		aimTool(tool, state.aimDirection)
+		return
+	end
+	if action ~= "ToggleFlashlight" then return end
 	if now - state.lastToggle < Config.ToggleCooldown then return end
 	state.lastToggle = now
+	local tool = ensurePlayerTool(player)
+	if not tool then return end
+	if tool.Parent ~= character then humanoid:EquipTool(tool) end
+	if tool.Parent ~= character then return end
 	if state.flashlightOn then
 		state.flashlightOn = false
 	elseif state.charge > 0 then
 		state.flashlightOn = true
 	end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local aim = state.aimDirection or (root and root.CFrame.LookVector) or Vector3.new(0, 0, -1)
+	aimTool(tool, aim)
 	setFlashlightEnabled(player, state.flashlightOn)
 	sendState(player)
 end)
@@ -489,16 +617,21 @@ RunService.Heartbeat:Connect(function(dt)
 	local now = os.clock()
 	for player, state in pairs(states) do
 		if state.flashlightOn then
+			local character = livingCharacter(player)
+			local tool = findPlayerTool(player)
+			if not character or not tool or tool.Parent ~= character then
+				state.flashlightOn = false
+				setToolEnabled(state.tool, false)
+				sendState(player)
+				continue
+			end
 			state.charge = math.max(0, state.charge - Config.FlashlightDrainPerSecond * dt)
 			if state.charge <= 0 then
 				state.flashlightOn = false
-				setFlashlightEnabled(player, false)
-			end
-			if now - state.lastAttributeSync >= 1 then
-				state.lastAttributeSync = now
-				player:SetAttribute("FlashlightCharge", math.floor(state.charge + 0.5))
-			end
-			if now - state.lastSync >= 0.25 then
+				setToolEnabled(tool, false)
+				state.lastSync = now
+				sendState(player)
+			elseif now - state.lastSync >= 0.25 then
 				state.lastSync = now
 				sendState(player)
 			end
