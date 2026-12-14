@@ -1,0 +1,27 @@
+{
+  "name": "Roblox_Horror_Game",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Modules": {
+        "$path": "Modules"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "GameRuntime": {
+        "$path": "Scripts/ServerBootstrap.server.lua"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "PlayerController": {
+          "$path": "Scripts/ClientController.client.lua"
+        }
+      }
+    }
+  }
+}

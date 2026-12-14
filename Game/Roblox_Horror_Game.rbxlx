@@ -1,0 +1,810 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roblox version="4">
+  <Meta name="ExplicitAutoJoints">true</Meta>
+  <Item class="ReplicatedStorage" referent="RBX000001">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="RBX000002">
+      <Properties>
+        <string name="Name">Modules</string>
+      </Properties>
+      <Item class="ModuleScript" referent="RBX000003">
+        <Properties>
+          <string name="Name">GameConfig</string>
+          <bool name="Disabled">false</bool>
+          <ProtectedString name="Source"><![CDATA[-- Shared tuning values for the generated horror experience.
+local Config = {
+	StartingCharge = 72,
+	MaximumCharge = 100,
+	BatteryPickupCharge = 34,
+	FlashlightDrainPerSecond = 1.15,
+	FlashlightRange = 46,
+	FlashlightBrightness = 1.8,
+	FlashlightAngle = 48,
+	PromptDistance = 10,
+	InteractionCooldown = 0.45,
+	ToggleCooldown = 0.18,
+	HouseFolderName = "House",
+	RemoteFolderName = "HorrorRemotes",
+	RemoteName = "HorrorState",
+}
+
+return table.freeze(Config)
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000004">
+        <Properties>
+          <string name="Name">HouseBuilder</string>
+          <bool name="Disabled">false</bool>
+          <ProtectedString name="Source"><![CDATA[-- Builds a self-contained three-level house from authored Parts. No Toolbox models
+-- or unverified asset IDs are fetched at runtime.
+local HouseBuilder = {}
+
+local COLORS = {
+	wood = Color3.fromRGB(48, 42, 39),
+	woodLight = Color3.fromRGB(74, 61, 51),
+	wall = Color3.fromRGB(72, 76, 77),
+	plaster = Color3.fromRGB(91, 91, 84),
+	metal = Color3.fromRGB(42, 48, 51),
+	cloth = Color3.fromRGB(67, 68, 71),
+	glass = Color3.fromRGB(89, 111, 116),
+}
+
+local function part(parent, name, size, cf, color, material, transparency)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = cf
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Color = color
+	p.Material = material or Enum.Material.WoodPlanks
+	p.Transparency = transparency or 0
+	p.CastShadow = true
+	p.Parent = parent
+	return p
+end
+
+local function wallX(parent, name, x1, x2, y, z, height, gapCenter, gapWidth)
+	local thickness = 1
+	if not gapCenter then
+		part(parent, name, Vector3.new(x2 - x1, height, thickness), CFrame.new((x1 + x2) / 2, y + height / 2, z), COLORS.wall, Enum.Material.Plaster)
+		return
+	end
+	local leftEnd, rightStart = gapCenter - gapWidth / 2, gapCenter + gapWidth / 2
+	if leftEnd > x1 then wallX(parent, name .. "_A", x1, leftEnd, y, z, height) end
+	if x2 > rightStart then wallX(parent, name .. "_B", rightStart, x2, y, z, height) end
+	local openingHeight = 13.7
+	local headerHeight = math.max(1, height - openingHeight)
+	part(parent, name .. "_Lintel", Vector3.new(gapWidth, headerHeight, thickness), CFrame.new(gapCenter, y + openingHeight + headerHeight / 2, z), COLORS.wall, Enum.Material.Plaster)
+end
+
+local function wallZ(parent, name, x, z1, z2, y, height, gapCenter, gapWidth)
+	local thickness = 1
+	if not gapCenter then
+		part(parent, name, Vector3.new(thickness, height, z2 - z1), CFrame.new(x, y + height / 2, (z1 + z2) / 2), COLORS.wall, Enum.Material.Plaster)
+		return
+	end
+	local nearEnd, farStart = gapCenter - gapWidth / 2, gapCenter + gapWidth / 2
+	if nearEnd > z1 then wallZ(parent, name .. "_A", x, z1, nearEnd, y, height) end
+	if z2 > farStart then wallZ(parent, name .. "_B", x, farStart, z2, y, height) end
+	local openingHeight = 13.7
+	local headerHeight = math.max(1, height - openingHeight)
+	part(parent, name .. "_Lintel", Vector3.new(thickness, headerHeight, gapWidth), CFrame.new(x, y + openingHeight + headerHeight / 2, gapCenter), COLORS.wall, Enum.Material.Plaster)
+end
+
+local function wallZTwoDoors(parent, name, x, z1, z2, y, height, firstCenter, secondCenter, gapWidth)
+	local a, b = math.min(firstCenter, secondCenter), math.max(firstCenter, secondCenter)
+	local half = gapWidth / 2
+	wallZ(parent, name .. "_Near", x, z1, a - half, y, height)
+	wallZ(parent, name .. "_Middle", x, a + half, b - half, y, height)
+	wallZ(parent, name .. "_Far", x, b + half, z2, y, height)
+	for _, center in ipairs({ a, b }) do
+		local openingHeight = 13.7
+		local headerHeight = math.max(1, height - openingHeight)
+		part(parent, name .. "_Lintel_" .. tostring(center), Vector3.new(1, headerHeight, gapWidth), CFrame.new(x, y + openingHeight + headerHeight / 2, center), COLORS.wall, Enum.Material.Plaster)
+	end
+end
+
+local function door(parent, name, x, y, z, width, height, rotation)
+	local model = Instance.new("Model")
+	model.Name = name
+	model:SetAttribute("HorrorKind", "Door")
+	model.Parent = parent
+	local panel = part(model, "DoorPanel", Vector3.new(width, height, 0.65), CFrame.new(x, y + height / 2, z) * CFrame.Angles(0, rotation or 0, 0), COLORS.woodLight, Enum.Material.Wood)
+	model.PrimaryPart = panel
+	return model
+end
+
+local function drawer(parent, name, x, y, z)
+	local model = Instance.new("Model")
+	model.Name = name
+	model:SetAttribute("HorrorKind", "Drawer")
+	model:SetAttribute("HasBattery", (math.random() < 0.58))
+	model.Parent = parent
+	-- Build a hollow cabinet so a revealed battery sits inside the drawer cavity.
+	part(model, "CabinetBottom", Vector3.new(5, 0.25, 2.7), CFrame.new(x, y + 0.125, z), COLORS.wood, Enum.Material.Wood)
+	part(model, "CabinetTop", Vector3.new(5, 0.25, 2.7), CFrame.new(x, y + 3.375, z), COLORS.wood, Enum.Material.Wood)
+	part(model, "CabinetLeft", Vector3.new(0.25, 3.5, 2.7), CFrame.new(x - 2.375, y + 1.75, z), COLORS.wood, Enum.Material.Wood)
+	part(model, "CabinetRight", Vector3.new(0.25, 3.5, 2.7), CFrame.new(x + 2.375, y + 1.75, z), COLORS.wood, Enum.Material.Wood)
+	part(model, "CabinetBack", Vector3.new(5, 3.5, 0.25), CFrame.new(x, y + 1.75, z + 1.225), COLORS.wood, Enum.Material.Wood)
+	local front = part(model, "DrawerFront", Vector3.new(4.5, 1.15, 0.25), CFrame.new(x, y + 2.65, z - 1.45), COLORS.woodLight, Enum.Material.Wood)
+	part(model, "DrawerHandle", Vector3.new(0.8, 0.12, 0.12), front.CFrame * CFrame.new(0, 0, -0.18), COLORS.metal, Enum.Material.Metal)
+	return model
+end
+
+local function furniture(parent, name, x, y, z, sx, sy, sz, color)
+	local model = Instance.new("Model")
+	model.Name = name
+	model.Parent = parent
+	local base = part(model, "Body", Vector3.new(sx, sy, sz), CFrame.new(x, y + sy / 2, z), color or COLORS.wood, Enum.Material.Wood)
+	model.PrimaryPart = base
+	return model
+end
+
+local function lamp(parent, x, y, z, color)
+	local p = part(parent, "DustyLamp", Vector3.new(0.8, 1.3, 0.8), CFrame.new(x, y + 0.65, z), COLORS.metal, Enum.Material.Metal)
+	local light = Instance.new("PointLight")
+	light.Color = color or Color3.fromRGB(186, 170, 132)
+	light.Brightness = 0.45
+	light.Range = 12
+	light.Shadows = true
+	light.Parent = p
+	return p
+end
+
+local function battery(parent, x, y, z)
+	local model = Instance.new("Model")
+	model.Name = "Battery"
+	model:SetAttribute("HorrorKind", "Battery")
+	model.Parent = parent
+	local cell = part(model, "Cell", Vector3.new(0.55, 1.2, 0.55), CFrame.new(x, y + 0.65, z) * CFrame.Angles(0, 0, math.rad(12)), Color3.fromRGB(112, 83, 47), Enum.Material.Metal)
+	model.PrimaryPart = cell
+	part(model, "Terminal", Vector3.new(0.25, 0.16, 0.25), cell.CFrame * CFrame.new(0, 0.67, 0), Color3.fromRGB(157, 147, 125), Enum.Material.Metal)
+	local glow = Instance.new("PointLight")
+	glow.Color = Color3.fromRGB(177, 193, 176)
+	glow.Brightness = 0.25
+	glow.Range = 5
+	glow.Parent = cell
+	return model
+end
+
+local function stairs(parent, name, x, y0, z0, steps, rise, run, width, direction)
+	local folder = Instance.new("Folder")
+	folder.Name = name
+	folder.Parent = parent
+	for i = 0, steps - 1 do
+		local z = z0 + (i + 0.5) * run * direction
+		part(folder, "WornStep_" .. i, Vector3.new(width, 0.65, run + 0.12), CFrame.new(x, y0 + 0.325 + i * rise, z), COLORS.woodLight, Enum.Material.WoodPlanks)
+	end
+	return folder
+end
+
+local function window(parent, x, y, z, width, height, rotation)
+	local pane = part(parent, "CloudedWindow", Vector3.new(width, height, 0.2), CFrame.new(x, y, z) * CFrame.Angles(0, rotation or 0, 0), COLORS.glass, Enum.Material.Glass, 0.52)
+	pane.CanCollide = false
+	part(parent, "WindowSill", Vector3.new(width + 1, 0.35, 0.8), pane.CFrame * CFrame.new(0, -height / 2, 0), COLORS.wood, Enum.Material.Wood)
+end
+
+function HouseBuilder.Build(workspace)
+	local previous = workspace:FindFirstChild("House")
+	if previous then previous:Destroy() end
+	local house = Instance.new("Folder")
+	house.Name = "House"
+	house.Parent = workspace
+	local first = Instance.new("Folder"); first.Name = "FirstFloor"; first.Parent = house
+	local second = Instance.new("Folder"); second.Name = "SecondFloor"; second.Parent = house
+	local attic = Instance.new("Folder"); attic.Name = "Attic"; attic.Parent = house
+	local inter = Instance.new("Folder"); inter.Name = "InteractiveObjects"; inter.Parent = house
+
+	-- Broad shell; interior corridors are kept clear so all rooms remain traversable.
+	local height, floorGap = 15, 16
+	part(first, "Foundation", Vector3.new(116, 2, 84), CFrame.new(0, -1, 0), COLORS.metal, Enum.Material.Slate)
+	part(first, "FirstFloorBoards", Vector3.new(112, 0.7, 80), CFrame.new(0, 0.35, 0), COLORS.wood, Enum.Material.WoodPlanks)
+	wallX(first, "FrontWall", -56, 56, 0, -40, height, 0, 10)
+	wallX(first, "RearWall", -56, 56, 0, 40, height)
+	wallZ(first, "WestWall", -56, -40, 40, 0, height)
+	wallZ(first, "EastWall", 56, -40, 40, 0, height)
+	-- room doors open onto the long center hall
+	wallZTwoDoors(first, "WestHallPartition", -8, -39, 39, 0, height, -20, 20, 7)
+	wallZTwoDoors(first, "EastHallPartition", 8, -39, 39, 0, height, -20, 20, 7)
+	wallX(first, "WestRoomDivider", -55, -9, 0, 1, height, -32, 6)
+	wallX(first, "EastRoomDivider", 9, 55, 0, 1, height, 31, 6)
+	-- Room name plates and aged furnishing create readable landmarks.
+	furniture(first, "LivingRoomSofa", -36, 0.7, -23, 16, 3, 5, COLORS.cloth)
+	furniture(first, "LivingRoomCoffeeTable", -33, 0.7, -12, 9, 1.2, 4)
+	furniture(first, "DiningTable", 31, 0.7, -22, 13, 2.2, 6)
+	for i = -1, 1 do furniture(first, "DiningChair_" .. i, 31 + i * 6, 0.7, -14, 2.5, 3, 2.5, COLORS.woodLight) end
+	furniture(first, "KitchenCounter", -34, 0.7, 20, 25, 3.8, 3)
+	furniture(first, "KitchenIsland", -27, 0.7, 9, 12, 3, 5)
+	furniture(first, "UtilityShelf", 20, 0.7, 20, 4, 9, 3, COLORS.metal)
+	furniture(first, "LibraryBookcase", 43, 0.7, 22, 3, 10, 12, COLORS.wood)
+	lamp(first, -44, 0.7, -31, Color3.fromRGB(188, 160, 121))
+	lamp(first, 42, 0.7, -32, Color3.fromRGB(155, 174, 181))
+	window(first, -55.4, 8, -22, 11, 6, math.rad(90))
+	window(first, 55.4, 8, 18, 11, 6, math.rad(90))
+	drawer(inter, "EntryConsoleDrawer", -4, 0.7, -31)
+	drawer(inter, "KitchenSideboardDrawer", -43, 0.7, 11)
+	drawer(inter, "DiningSideboardDrawer", 42, 0.7, -29)
+	battery(inter, -36, 1.9, -12)
+	battery(inter, 21, 9.7, 19)
+	door(inter, "FrontDoor", 0, 0.7, -39.2, 9, 13)
+	stairs(first, "MainStaircase", 0, 0.7, -30, 23, 0.65, 1.6, 9, 1)
+
+	local y2 = floorGap
+	-- Leave a stairwell void above the main stairs; the stair flight reaches the
+	-- second-floor landing instead of colliding with a continuous floor slab.
+	part(second, "SecondFloorBoards_North", Vector3.new(112, 0.8, 8), CFrame.new(0, y2, -36), COLORS.wood, Enum.Material.WoodPlanks)
+	part(second, "SecondFloorBoards_South", Vector3.new(112, 0.8, 32), CFrame.new(0, y2, 24), COLORS.wood, Enum.Material.WoodPlanks)
+	part(second, "SecondFloorBoards_West", Vector3.new(50, 0.8, 40), CFrame.new(-31, y2, -12), COLORS.wood, Enum.Material.WoodPlanks)
+	part(second, "SecondFloorBoards_East", Vector3.new(50, 0.8, 40), CFrame.new(31, y2, -12), COLORS.wood, Enum.Material.WoodPlanks)
+	wallX(second, "FrontWall", -56, 56, y2 + 0.4, -40, height, 0, 10)
+	wallX(second, "RearWall", -56, 56, y2 + 0.4, 40, height)
+	wallZ(second, "WestWall", -56, -40, 40, y2 + 0.4, height)
+	wallZ(second, "EastWall", 56, -40, 40, y2 + 0.4, height)
+	wallZTwoDoors(second, "WestHallPartition", -8, -39, 39, y2 + 0.4, height, -20, 20, 7)
+	wallZTwoDoors(second, "EastHallPartition", 8, -39, 39, y2 + 0.4, height, -20, 20, 7)
+	wallX(second, "BedroomDivider", -55, -9, y2 + 0.4, 1, height, -32, 6)
+	wallX(second, "BathroomDivider", 9, 55, y2 + 0.4, 1, height, 31, 6)
+	furniture(second, "BedroomOneBed", -35, y2 + 0.8, -24, 15, 2.8, 9, COLORS.cloth)
+	furniture(second, "BedroomTwoBed", 34, y2 + 0.8, -24, 15, 2.8, 9, COLORS.cloth)
+	furniture(second, "BathroomTub", 35, y2 + 0.8, 19, 13, 2.4, 5, Color3.fromRGB(82, 91, 94))
+	furniture(second, "BathroomVanity", 47, y2 + 0.8, 33, 8, 3, 3, COLORS.wood)
+	local d1 = drawer(inter, "BedroomOneNightstandDrawer", -43, y2 + 0.8, -17)
+	local d2 = drawer(inter, "BedroomTwoNightstandDrawer", 42, y2 + 0.8, -16)
+	drawer(inter, "AtticLandingCabinetDrawer", -4, y2 + 0.8, 28)
+	door(inter, "BedroomDoorOne", -8.2, y2 + 0.4, -18, 6, 13, math.rad(90))
+	door(inter, "BedroomDoorTwo", 8.2, y2 + 0.4, 20, 6, 13, math.rad(90))
+	window(second, -55.4, y2 + 8, 21, 12, 6, math.rad(90))
+	window(second, 55.4, y2 + 8, -21, 12, 6, math.rad(90))
+	lamp(second, -17, y2 + 0.8, -30, Color3.fromRGB(168, 155, 139))
+	lamp(second, 17, y2 + 0.8, 30, Color3.fromRGB(141, 158, 167))
+	stairs(second, "AtticStairs", 0, y2 + 0.4, 35, 27, 0.63, 1, 7, -1)
+
+	local y3 = 34
+	-- Open the attic stairwell through the floor so the upper flight is walkable.
+	part(attic, "AtticFloor_North", Vector3.new(108, 0.8, 48), CFrame.new(0, y3, -16), COLORS.wood, Enum.Material.WoodPlanks)
+	part(attic, "AtticFloor_West", Vector3.new(42, 0.8, 32), CFrame.new(-33, y3, 24), COLORS.wood, Enum.Material.WoodPlanks)
+	part(attic, "AtticFloor_East", Vector3.new(42, 0.8, 32), CFrame.new(33, y3, 24), COLORS.wood, Enum.Material.WoodPlanks)
+	-- Low eaves, exposed rafters, and cramped storage corners.
+	for i = -5, 5 do
+		local x = i * 9
+		local beam = part(attic, "Rafter_" .. i, Vector3.new(1.2, 18, 2), CFrame.new(x, y3 + 8, 0) * CFrame.Angles(0, 0, math.rad(i < 0 and -29 or 29)), COLORS.woodLight, Enum.Material.Wood)
+		beam.CanCollide = false
+	end
+	local pitch = math.atan(16 / 54)
+	part(attic, "RoofSlope_West", Vector3.new(56.5, 1.4, 74), CFrame.new(-27, y3 + 8, 0) * CFrame.Angles(0, 0, pitch), Color3.fromRGB(36, 42, 44), Enum.Material.Slate)
+	part(attic, "RoofSlope_East", Vector3.new(56.5, 1.4, 74), CFrame.new(27, y3 + 8, 0) * CFrame.Angles(0, 0, -pitch), Color3.fromRGB(36, 42, 44), Enum.Material.Slate)
+	wallZ(attic, "AtticWestGable", -54, -36, 36, y3 + 0.4, 7)
+	wallZ(attic, "AtticEastGable", 54, -36, 36, y3 + 0.4, 7)
+	wallX(attic, "AtticFrontGable", -54, 54, y3 + 0.4, -36, 7)
+	wallX(attic, "AtticRearGable", -54, 54, y3 + 0.4, 36, 7)
+	for i = 1, 9 do
+		local x, z = -43 + ((i * 17) % 82), -26 + ((i * 11) % 52)
+		local box = furniture(attic, "DustyStorageCrate_" .. i, x, y3 + 0.4, z, 4 + (i % 3), 3 + (i % 2), 4, COLORS.wood)
+		if i % 3 == 0 then box:PivotTo(box:GetPivot() * CFrame.Angles(0, math.rad(14), math.rad(4))) end
+	end
+	furniture(attic, "BrokenChair", 34, y3 + 0.4, 18, 3, 5, 3, COLORS.woodLight)
+	drawer(inter, "AtticTrunkDrawer", -32, y3 + 0.4, 15)
+	battery(inter, 24, y3 + 0.4, -12)
+
+	local porch = part(house, "RottenPorch", Vector3.new(20, 0.7, 8), CFrame.new(0, 0.1, -46), COLORS.woodLight, Enum.Material.WoodPlanks)
+	porch:SetAttribute("Detail", "Front approach")
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "HouseSpawn"
+	spawn.Size = Vector3.new(5, 1, 5)
+	spawn.CFrame = CFrame.new(0, 0.45, -46)
+	spawn.Anchored = true
+	spawn.Neutral = true
+	spawn.Transparency = 1
+	spawn.CanCollide = false
+	spawn.Parent = house
+	return house
+end
+
+return HouseBuilder
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="RBX000005">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="RBX000006">
+      <Properties>
+        <string name="Name">GameRuntime</string>
+        <bool name="Disabled">false</bool>
+        <ProtectedString name="Source"><![CDATA[-- Server-authoritative interactions and flashlight inventory.
+-- Rojo mapping: Modules -> ReplicatedStorage/Modules; this Script -> ServerScriptService.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+
+local Modules = ReplicatedStorage:WaitForChild("Modules")
+local Config = require(Modules:WaitForChild("GameConfig"))
+local HouseBuilder = require(Modules:WaitForChild("HouseBuilder"))
+
+local remoteFolder = ReplicatedStorage:FindFirstChild(Config.RemoteFolderName) or Instance.new("Folder")
+remoteFolder.Name = Config.RemoteFolderName
+remoteFolder.Parent = ReplicatedStorage
+local remote = remoteFolder:FindFirstChild(Config.RemoteName) or Instance.new("RemoteEvent")
+remote.Name = Config.RemoteName
+remote.Parent = remoteFolder
+
+local states = {}
+local promptHooks = setmetatable({}, { __mode = "k" })
+local coolDowns = setmetatable({}, { __mode = "k" })
+local closedCFrames = setmetatable({}, { __mode = "k" })
+
+local function atmosphere()
+	Lighting.ClockTime = 1.2
+	Lighting.Brightness = 1.1
+	Lighting.ExposureCompensation = -0.28
+	Lighting.Ambient = Color3.fromRGB(31, 36, 41)
+	Lighting.OutdoorAmbient = Color3.fromRGB(47, 55, 60)
+	Lighting.ColorShift_Top = Color3.fromRGB(154, 176, 190)
+	Lighting.FogColor = Color3.fromRGB(73, 83, 88)
+	Lighting.FogStart = 25
+	Lighting.FogEnd = 190
+	Lighting.GlobalShadows = true
+	local air = Lighting:FindFirstChild("HouseHaze") or Instance.new("Atmosphere")
+	air.Name = "HouseHaze"
+	air.Density = 0.29
+	air.Offset = -0.15
+	air.Color = Color3.fromRGB(141, 158, 168)
+	air.Decay = Color3.fromRGB(49, 59, 65)
+	air.Glare = 0
+	air.Haze = 1.4
+	air.Parent = Lighting
+	local grading = Lighting:FindFirstChild("HouseColorGrade") or Instance.new("ColorCorrectionEffect")
+	grading.Name = "HouseColorGrade"
+	grading.Brightness = -0.035
+	grading.Contrast = 0.16
+	grading.Saturation = -0.34
+	grading.TintColor = Color3.fromRGB(191, 211, 218)
+	grading.Parent = Lighting
+	local bloom = Lighting:FindFirstChild("DustBloom") or Instance.new("BloomEffect")
+	bloom.Name = "DustBloom"
+	bloom.Intensity = 0.12
+	bloom.Size = 18
+	bloom.Threshold = 1.2
+	bloom.Parent = Lighting
+end
+
+local function sendState(player)
+	local state = states[player]
+	if state and player.Parent == Players then
+		remote:FireClient(player, {
+			kind = "State",
+			charge = math.floor(state.charge + 0.5),
+			batteries = state.batteries,
+			flashlightOn = state.flashlightOn,
+		})
+	end
+end
+
+local function rootPosition(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return root and root.Position
+end
+
+local function getInteractionTarget(prompt)
+	local parent = prompt.Parent
+	if not parent then return nil end
+	local model = parent:FindFirstAncestorOfClass("Model")
+	if model and model:GetAttribute("HorrorKind") then return model end
+	return parent
+end
+
+local function closeEnough(player, prompt)
+	local pos = rootPosition(player)
+	if not pos then return false end
+	local parent = prompt.Parent
+	local targetPos
+	if parent and parent:IsA("Attachment") then
+		targetPos = parent.WorldPosition
+	elseif parent and parent:IsA("BasePart") then
+		targetPos = parent.Position
+	else
+		local model = getInteractionTarget(prompt)
+		targetPos = model and model:GetPivot().Position
+	end
+	return targetPos ~= nil and (pos - targetPos).Magnitude <= Config.PromptDistance + 2
+end
+
+local function addPrompt(target, adornee, action, object)
+	local prompt = adornee:FindFirstChild("HorrorPrompt")
+	if not prompt then
+		prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "HorrorPrompt"
+		prompt.HoldDuration = 0.35
+		prompt.MaxActivationDistance = Config.PromptDistance
+		prompt.RequiresLineOfSight = false
+		prompt.KeyboardKeyCode = Enum.KeyCode.E
+		prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		prompt.Style = Enum.ProximityPromptStyle.Default
+		prompt.Parent = adornee
+	end
+	prompt.ActionText = action
+	prompt.ObjectText = object
+	return prompt
+end
+
+local function createHiddenBattery(position, parent)
+	local model = Instance.new("Model")
+	model.Name = "Battery"
+	model:SetAttribute("HorrorKind", "Battery")
+	model.Parent = parent
+	local cell = Instance.new("Part")
+	cell.Name = "Cell"
+	cell.Size = Vector3.new(0.55, 1.15, 0.55)
+	cell.CFrame = CFrame.new(position + Vector3.new(0, 0.65, 0)) * CFrame.Angles(0, 0, math.rad(12))
+	cell.Anchored = true
+	cell.Material = Enum.Material.Metal
+	cell.Color = Color3.fromRGB(112, 83, 47)
+	cell.Parent = model
+	model.PrimaryPart = cell
+	local tip = Instance.new("Part")
+	tip.Name = "Terminal"
+	tip.Size = Vector3.new(0.25, 0.14, 0.25)
+	tip.CFrame = cell.CFrame * CFrame.new(0, 0.64, 0)
+	tip.Anchored = true
+	tip.Material = Enum.Material.Metal
+	tip.Color = Color3.fromRGB(157, 147, 125)
+	tip.Parent = model
+	local glow = Instance.new("PointLight")
+	glow.Range = 5
+	glow.Brightness = 0.25
+	glow.Color = Color3.fromRGB(177, 193, 176)
+	glow.Parent = cell
+	return model
+end
+
+local function animateDrawer(model)
+	local front = model:FindFirstChild("DrawerFront")
+	if not front then return end
+	local handle = model:FindFirstChild("DrawerHandle")
+	local closed = closedCFrames[front] or front.CFrame
+	closedCFrames[front] = closed
+	local isOpen = not model:GetAttribute("IsOpen")
+	model:SetAttribute("IsOpen", isOpen)
+	local delta = isOpen and Vector3.new(0, 0, -1.05) or Vector3.zero
+	local target = closed + delta
+	TweenService:Create(front, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = target }):Play()
+	if handle then
+		local handleClosed = closedCFrames[handle] or handle.CFrame
+		closedCFrames[handle] = handleClosed
+		TweenService:Create(handle, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = handleClosed + delta }):Play()
+	end
+	local prompt = front:FindFirstChild("HorrorPrompt")
+	if prompt then prompt.ActionText = isOpen and "Закрыть" or "Открыть" end
+	if isOpen and model:GetAttribute("HasBattery") then
+		model:SetAttribute("HasBattery", false)
+		local house = workspace:FindFirstChild(Config.HouseFolderName)
+		local parent = house and house:FindFirstChild("InteractiveObjects") or workspace
+		task.delay(0.22, function()
+			if model.Parent and front.Parent then createHiddenBattery(front.Position + Vector3.new(0, -2.35, 1.6), parent) end
+		end)
+	end
+end
+
+local function animateDoor(model)
+	local panel = model:FindFirstChild("DoorPanel")
+	if not panel or not panel:IsA("BasePart") then return end
+	local closed = closedCFrames[panel] or panel.CFrame
+	closedCFrames[panel] = closed
+	local isOpen = not model:GetAttribute("IsOpen")
+	model:SetAttribute("IsOpen", isOpen)
+	local hinge = CFrame.new(panel.Size.X / 2, 0, 0)
+	local goal = isOpen
+		and (closed * hinge * CFrame.Angles(0, math.rad(78), 0) * hinge:Inverse())
+		or closed
+	panel.CanCollide = not isOpen
+	TweenService:Create(panel, TweenInfo.new(0.42, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { CFrame = goal }):Play()
+	local prompt = panel:FindFirstChild("HorrorPrompt")
+	if prompt then prompt.ActionText = isOpen and "Закрыть" or "Открыть" end
+end
+
+local function onPrompt(player, prompt, target, kind)
+	if not closeEnough(player, prompt) then return end
+	local now = os.clock()
+	if now - (coolDowns[player] or 0) < Config.InteractionCooldown then return end
+	coolDowns[player] = now
+	if kind == "Battery" then
+		local state = states[player]
+		if not state or not target.Parent then return end
+		if target:GetAttribute("Claimed") then return end
+		target:SetAttribute("Claimed", true)
+		state.charge = math.min(Config.MaximumCharge, state.charge + Config.BatteryPickupCharge)
+		state.batteries += 1
+		sendState(player)
+		target:Destroy()
+	elseif kind == "Drawer" then
+		animateDrawer(target)
+	elseif kind == "Door" then
+		animateDoor(target)
+	end
+end
+
+local function registerTarget(instance)
+	local target = instance:IsA("Model") and instance or instance:FindFirstAncestorOfClass("Model")
+	if not target or not target:GetAttribute("HorrorKind") then return end
+	local kind = target:GetAttribute("HorrorKind")
+	if kind ~= "Battery" and kind ~= "Drawer" and kind ~= "Door" then return end
+	local adornee
+	if kind == "Drawer" then
+		adornee = target:FindFirstChild("DrawerFront")
+	elseif kind == "Door" then
+		adornee = target:FindFirstChild("DoorPanel")
+	else
+		adornee = target.PrimaryPart or target:FindFirstChildWhichIsA("BasePart")
+	end
+	if not adornee or not adornee:IsA("BasePart") then return end
+	if kind == "Drawer" then closedCFrames[adornee] = adornee.CFrame end
+	if kind == "Door" then closedCFrames[adornee] = adornee.CFrame end
+	local prompt = addPrompt(target, adornee, kind == "Battery" and "Подобрать" or "Открыть", kind == "Battery" and "Батарейка" or (kind == "Drawer" and "Тумбочка" or "Дверь"))
+	if not promptHooks[prompt] then
+		promptHooks[prompt] = true
+		prompt.Triggered:Connect(function(player) onPrompt(player, prompt, target, kind) end)
+	end
+end
+
+local function addPlayer(player)
+	states[player] = { charge = Config.StartingCharge, batteries = 0, flashlightOn = false, lastToggle = 0, lastSync = 0, lastAttributeSync = 0 }
+	player:SetAttribute("FlashlightCharge", Config.StartingCharge)
+	player:SetAttribute("BatteriesFound", 0)
+	task.delay(1, function() sendState(player) end)
+end
+
+Players.PlayerAdded:Connect(addPlayer)
+for _, player in Players:GetPlayers() do addPlayer(player) end
+Players.PlayerRemoving:Connect(function(player)
+	states[player] = nil
+	coolDowns[player] = nil
+end)
+
+remote.OnServerEvent:Connect(function(player, action)
+	if action ~= "ToggleFlashlight" then return end
+	local state = states[player]
+	if not state then return end
+	local now = os.clock()
+	if now - state.lastToggle < Config.ToggleCooldown then return end
+	state.lastToggle = now
+	if state.flashlightOn then
+		state.flashlightOn = false
+	elseif state.charge > 0 then
+		state.flashlightOn = true
+	end
+	sendState(player)
+end)
+
+RunService.Heartbeat:Connect(function(dt)
+	local now = os.clock()
+	for player, state in pairs(states) do
+		if state.flashlightOn then
+			state.charge = math.max(0, state.charge - Config.FlashlightDrainPerSecond * dt)
+			if state.charge <= 0 then state.flashlightOn = false end
+			if now - state.lastAttributeSync >= 1 then
+				state.lastAttributeSync = now
+				player:SetAttribute("FlashlightCharge", math.floor(state.charge + 0.5))
+			end
+			if now - state.lastSync >= 0.25 then
+				state.lastSync = now
+				sendState(player)
+			end
+		end
+	end
+end)
+
+atmosphere()
+HouseBuilder.Build(workspace)
+for _, instance in workspace:GetDescendants() do registerTarget(instance) end
+workspace.DescendantAdded:Connect(registerTarget)
+]]></ProtectedString>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="RBX000007">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="RBX000008">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="RBX000009">
+        <Properties>
+          <string name="Name">PlayerController</string>
+          <bool name="Disabled">false</bool>
+          <ProtectedString name="Source"><![CDATA[-- Local flashlight lighting and compact HUD; battery charge remains server-owned.
+-- Rojo mapping: this LocalScript -> StarterPlayer/StarterPlayerScripts.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ContextActionService = game:GetService("ContextActionService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local Config = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("GameConfig"))
+local remote = ReplicatedStorage:WaitForChild(Config.RemoteFolderName):WaitForChild(Config.RemoteName)
+local state = { charge = Config.StartingCharge, batteries = 0, flashlightOn = false }
+
+local screen = Instance.new("ScreenGui")
+screen.Name = "HouseHUD"
+screen.ResetOnSpawn = false
+screen.IgnoreGuiInset = false
+screen.DisplayOrder = 20
+screen.Parent = player:WaitForChild("PlayerGui")
+
+local panel = Instance.new("Frame")
+panel.Name = "FlashlightPanel"
+panel.AnchorPoint = Vector2.new(0, 1)
+panel.Position = UDim2.new(0, 24, 1, -26)
+panel.Size = UDim2.fromOffset(248, 84)
+panel.BackgroundColor3 = Color3.fromRGB(12, 16, 18)
+panel.BackgroundTransparency = 0.19
+panel.BorderSizePixel = 0
+panel.Parent = screen
+local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 5); corner.Parent = panel
+local stroke = Instance.new("UIStroke"); stroke.Color = Color3.fromRGB(119, 137, 142); stroke.Transparency = 0.62; stroke.Parent = panel
+
+local title = Instance.new("TextLabel")
+title.BackgroundTransparency = 1
+title.Position = UDim2.fromOffset(14, 8)
+title.Size = UDim2.new(1, -28, 0, 24)
+title.Font = Enum.Font.GothamMedium
+title.TextSize = 14
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextColor3 = Color3.fromRGB(203, 213, 214)
+title.Text = "ФОНАРЬ  ·  ВЫКЛ"
+title.Parent = panel
+
+local track = Instance.new("Frame")
+track.Position = UDim2.fromOffset(14, 39)
+track.Size = UDim2.new(1, -28, 0, 9)
+track.BackgroundColor3 = Color3.fromRGB(43, 49, 51)
+track.BorderSizePixel = 0
+track.Parent = panel
+local fill = Instance.new("Frame")
+fill.Size = UDim2.fromScale(0.72, 1)
+fill.BackgroundColor3 = Color3.fromRGB(170, 187, 169)
+fill.BorderSizePixel = 0
+fill.Parent = track
+
+local count = Instance.new("TextLabel")
+count.BackgroundTransparency = 1
+count.Position = UDim2.fromOffset(14, 54)
+count.Size = UDim2.new(1, -28, 0, 20)
+count.Font = Enum.Font.Gotham
+count.TextSize = 12
+count.TextXAlignment = Enum.TextXAlignment.Left
+count.TextColor3 = Color3.fromRGB(150, 163, 165)
+count.Text = "E — взаимодействовать     Найдено батарей: 0"
+count.Parent = panel
+
+local touchToggle = Instance.new("TextButton")
+touchToggle.Name = "TouchFlashlightToggle"
+touchToggle.AnchorPoint = Vector2.new(1, 1)
+touchToggle.Position = UDim2.new(1, -24, 1, -26)
+touchToggle.Size = UDim2.fromOffset(118, 48)
+touchToggle.BackgroundColor3 = Color3.fromRGB(18, 23, 25)
+touchToggle.BackgroundTransparency = 0.15
+touchToggle.TextColor3 = Color3.fromRGB(210, 218, 218)
+touchToggle.Text = "ФОНАРЬ"
+touchToggle.TextSize = 13
+touchToggle.Font = Enum.Font.GothamMedium
+touchToggle.Visible = game:GetService("UserInputService").TouchEnabled
+touchToggle.Parent = screen
+local touchCorner = Instance.new("UICorner"); touchCorner.CornerRadius = UDim.new(0, 5); touchCorner.Parent = touchToggle
+
+local flashlightModel = Instance.new("Model")
+flashlightModel.Name = "LocalFlashlight"
+local body = Instance.new("Part")
+body.Name = "FlashlightBody"
+body.Size = Vector3.new(0.24, 0.24, 0.86)
+body.Material = Enum.Material.Metal
+body.Color = Color3.fromRGB(34, 39, 41)
+body.Anchored = true
+body.CanCollide = false
+body.CanTouch = false
+body.CanQuery = false
+body.CastShadow = false
+body.Parent = flashlightModel
+flashlightModel.PrimaryPart = body
+
+local function viewPart(name, size, offset, color, material)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.CFrame = offset
+	part.Material = material
+	part.Color = color
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.Parent = flashlightModel
+	return part
+end
+
+viewPart("Grip", Vector3.new(0.16, 0.29, 0.27), CFrame.new(0, -0.2, 0.18), Color3.fromRGB(25, 29, 31), Enum.Material.Rubber)
+viewPart("Lens", Vector3.new(0.25, 0.25, 0.06), CFrame.new(0, 0, -0.45), Color3.fromRGB(159, 178, 176), Enum.Material.Glass)
+
+local lampPart = Instance.new("Part")
+lampPart.Name = "LocalFlashlightEmitter"
+lampPart.Size = Vector3.new(0.08, 0.08, 0.08)
+lampPart.CFrame = CFrame.new(0, 0, -0.47)
+lampPart.Transparency = 1
+lampPart.Anchored = true
+lampPart.CanCollide = false
+lampPart.CanTouch = false
+lampPart.CanQuery = false
+lampPart.CastShadow = false
+lampPart.Parent = flashlightModel
+local spot = Instance.new("SpotLight")
+spot.Name = "FlashlightBeam"
+spot.Face = Enum.NormalId.Front
+spot.Range = Config.FlashlightRange
+spot.Brightness = Config.FlashlightBrightness
+spot.Angle = Config.FlashlightAngle
+spot.Shadows = true
+spot.Color = Color3.fromRGB(218, 229, 226)
+spot.Enabled = false
+spot.Parent = lampPart
+
+local function renderState()
+	local ratio = math.clamp(state.charge / Config.MaximumCharge, 0, 1)
+	fill.Size = UDim2.fromScale(ratio, 1)
+	fill.BackgroundColor3 = ratio < 0.18 and Color3.fromRGB(154, 91, 77) or Color3.fromRGB(170, 187, 169)
+	title.Text = string.format("ФОНАРЬ  ·  %s  ·  %d%%", state.flashlightOn and "ВКЛ" or "ВЫКЛ", math.floor(state.charge + 0.5))
+	count.Text = string.format("E — взаимодействовать     Найдено батарей: %d", state.batteries)
+	spot.Enabled = state.flashlightOn and state.charge > 0
+	touchToggle.Text = state.flashlightOn and "ВЫКЛЮЧИТЬ" or "ФОНАРЬ"
+end
+
+local function requestToggle()
+	remote:FireServer("ToggleFlashlight")
+end
+
+ContextActionService:BindAction("HorrorFlashlightToggle", function(_, inputState)
+	if inputState == Enum.UserInputState.Begin then requestToggle() end
+	return Enum.ContextActionResult.Sink
+end, false, Enum.KeyCode.F, Enum.KeyCode.ButtonY)
+touchToggle.Activated:Connect(requestToggle)
+
+remote.OnClientEvent:Connect(function(payload)
+	if typeof(payload) ~= "table" or payload.kind ~= "State" then return end
+	state.charge = math.clamp(tonumber(payload.charge) or 0, 0, Config.MaximumCharge)
+	state.batteries = math.max(0, math.floor(tonumber(payload.batteries) or 0))
+	state.flashlightOn = payload.flashlightOn == true
+	renderState()
+end)
+
+RunService.RenderStepped:Connect(function()
+	local camera = workspace.CurrentCamera
+	if camera then
+		if flashlightModel.Parent ~= camera then flashlightModel.Parent = camera end
+		flashlightModel:PivotTo(camera.CFrame * CFrame.new(0.48, -0.42, -0.95))
+	end
+end)
+
+renderState()
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="RBX000010">
+    <Properties>
+      <string name="Name">Workspace</string>
+    </Properties>
+  </Item>
+</roblox>
