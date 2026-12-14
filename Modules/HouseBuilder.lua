@@ -3,13 +3,15 @@
 local HouseBuilder = {}
 
 local COLORS = {
-	wood = Color3.fromRGB(48, 42, 39),
-	woodLight = Color3.fromRGB(74, 61, 51),
-	wall = Color3.fromRGB(72, 76, 77),
-	plaster = Color3.fromRGB(91, 91, 84),
+	wood = Color3.fromRGB(37, 31, 28),
+	woodLight = Color3.fromRGB(60, 45, 38),
+	wall = Color3.fromRGB(45, 47, 47),
+	plaster = Color3.fromRGB(68, 66, 61),
 	metal = Color3.fromRGB(42, 48, 51),
 	cloth = Color3.fromRGB(67, 68, 71),
-	glass = Color3.fromRGB(89, 111, 116),
+	glass = Color3.fromRGB(73, 91, 97),
+	stone = Color3.fromRGB(35, 40, 41),
+	dirt = Color3.fromRGB(48, 51, 42),
 }
 
 local function part(parent, name, size, cf, color, material, transparency)
@@ -74,8 +76,17 @@ local function door(parent, name, x, y, z, width, height, rotation)
 	model.Name = name
 	model:SetAttribute("HorrorKind", "Door")
 	model.Parent = parent
-	local panel = part(model, "DoorPanel", Vector3.new(width, height, 0.65), CFrame.new(x, y + height / 2, z) * CFrame.Angles(0, rotation or 0, 0), COLORS.woodLight, Enum.Material.Wood)
+	local doorCFrame = CFrame.new(x, y + height / 2, z) * CFrame.Angles(0, rotation or 0, 0)
+	local panel = part(model, "DoorPanel", Vector3.new(width, height, 0.65), doorCFrame, COLORS.woodLight, Enum.Material.Wood)
+	for index = 1, 5 do
+		local boardX = -width / 2 + (index - 0.5) * width / 5
+		part(model, "DoorBoard", Vector3.new(width / 5 - 0.1, height - 0.5, 0.08), doorCFrame * CFrame.new(boardX, 0, -0.365), index % 2 == 0 and COLORS.wood or COLORS.woodLight, Enum.Material.Wood)
+	end
+	part(model, "DoorHandle", Vector3.new(0.28, 0.28, 0.12), doorCFrame * CFrame.new(width * 0.33, 0, -0.42), COLORS.metal, Enum.Material.Metal)
 	model.PrimaryPart = panel
+	part(parent, name .. "_FrameLeft", Vector3.new(0.65, height + 0.7, 0.9), doorCFrame * CFrame.new(-width / 2 - 0.36, 0, 0), COLORS.wood, Enum.Material.Wood)
+	part(parent, name .. "_FrameRight", Vector3.new(0.65, height + 0.7, 0.9), doorCFrame * CFrame.new(width / 2 + 0.36, 0, 0), COLORS.wood, Enum.Material.Wood)
+	part(parent, name .. "_FrameTop", Vector3.new(width + 1.3, 0.65, 0.9), doorCFrame * CFrame.new(0, height / 2 + 0.35, 0), COLORS.wood, Enum.Material.Wood)
 	return model
 end
 
@@ -143,10 +154,94 @@ local function stairs(parent, name, x, y0, z0, steps, rise, run, width, directio
 	return folder
 end
 
-local function window(parent, x, y, z, width, height, rotation)
+local function window(parent, x, y, z, width, height, rotation, boarded)
 	local pane = part(parent, "CloudedWindow", Vector3.new(width, height, 0.2), CFrame.new(x, y, z) * CFrame.Angles(0, rotation or 0, 0), COLORS.glass, Enum.Material.Glass, 0.52)
 	pane.CanCollide = false
-	part(parent, "WindowSill", Vector3.new(width + 1, 0.35, 0.8), pane.CFrame * CFrame.new(0, -height / 2, 0), COLORS.wood, Enum.Material.Wood)
+	part(parent, "WindowFrameTop", Vector3.new(width + 0.8, 0.42, 0.38), pane.CFrame * CFrame.new(0, height / 2 + 0.2, 0), COLORS.woodLight, Enum.Material.Wood)
+	part(parent, "WindowSill", Vector3.new(width + 1, 0.42, 0.8), pane.CFrame * CFrame.new(0, -height / 2 - 0.2, 0.12), COLORS.wood, Enum.Material.Wood)
+	part(parent, "WindowFrameLeft", Vector3.new(0.42, height + 0.4, 0.38), pane.CFrame * CFrame.new(-width / 2 - 0.2, 0, 0), COLORS.woodLight, Enum.Material.Wood)
+	part(parent, "WindowFrameRight", Vector3.new(0.42, height + 0.4, 0.38), pane.CFrame * CFrame.new(width / 2 + 0.2, 0, 0), COLORS.woodLight, Enum.Material.Wood)
+	local crackOne = part(parent, "WindowCrack", Vector3.new(0.07, height * 0.62, 0.035), pane.CFrame * CFrame.new(0.8, 0, 0.13) * CFrame.Angles(0, 0, math.rad(24)), Color3.fromRGB(35, 42, 44), Enum.Material.Glass, 0.15)
+	local crackTwo = part(parent, "WindowCrack", Vector3.new(0.07, height * 0.4, 0.035), pane.CFrame * CFrame.new(-0.2, 0.65, 0.13) * CFrame.Angles(0, 0, math.rad(-38)), Color3.fromRGB(35, 42, 44), Enum.Material.Glass, 0.15)
+	crackOne.CanCollide = false
+	crackTwo.CanCollide = false
+	if boarded then
+		for board = -1, 1 do
+			local plank = part(parent, "BoardedWindowPlank", Vector3.new(width * 0.92, 0.42, 0.16), pane.CFrame * CFrame.new(0, board * 1.6, -0.2), COLORS.wood, Enum.Material.Wood)
+			plank.CanCollide = false
+		end
+	end
+end
+
+local function exteriorTimber(parent, name, y, frontZ, rearZ, leftX, rightX)
+	local postXs = {-49, -41, -33, -25, -17, 17, 25, 33, 41, 49}
+	for _, x in ipairs(postXs) do
+		for _, z in ipairs({frontZ, rearZ}) do
+			part(parent, name .. "_Board_" .. x .. "_" .. z, Vector3.new(0.42, 14.2, 0.28), CFrame.new(x, y + 7.5, z), COLORS.woodLight, Enum.Material.Wood)
+		end
+	end
+	for _, x in ipairs({leftX, rightX}) do
+		for _, z in ipairs({-32, -12, 0, 32}) do
+			part(parent, name .. "_SideBoard_" .. x .. "_" .. z, Vector3.new(0.28, 14.2, 0.42), CFrame.new(x, y + 7.5, z), COLORS.woodLight, Enum.Material.Wood)
+		end
+	end
+	part(parent, name .. "_FrontBelt", Vector3.new(114, 0.5, 0.35), CFrame.new(0, y + 1.05, frontZ), COLORS.wood, Enum.Material.Wood)
+	part(parent, name .. "_RearBelt", Vector3.new(114, 0.5, 0.35), CFrame.new(0, y + 1.05, rearZ), COLORS.wood, Enum.Material.Wood)
+	part(parent, name .. "_FrontCornice", Vector3.new(114, 0.65, 0.55), CFrame.new(0, y + 14.55, frontZ), COLORS.wood, Enum.Material.Wood)
+	part(parent, name .. "_RearCornice", Vector3.new(114, 0.65, 0.55), CFrame.new(0, y + 14.55, rearZ), COLORS.wood, Enum.Material.Wood)
+end
+
+local function platform(house)
+	local groundTop = -1.75
+	local slab = part(house, "StoneMapPlatform", Vector3.new(260, 2, 240), CFrame.new(0, -3, -5), COLORS.stone, Enum.Material.Slate)
+	local surface = part(house, "DeadGrassSurface", Vector3.new(256, 0.25, 236), CFrame.new(0, groundTop - 0.125, -5), COLORS.dirt, Enum.Material.Ground)
+	surface.TopSurface = Enum.SurfaceType.Smooth
+	part(house, "CrackedEntryWalk", Vector3.new(12, 0.08, 62), CFrame.new(0, groundTop + 0.04, -83), Color3.fromRGB(53, 54, 51), Enum.Material.Cobblestone)
+	part(house, "BoundaryCurb_West", Vector3.new(3, 3.5, 232), CFrame.new(-124, groundTop + 1.75, -5), COLORS.stone, Enum.Material.Rock)
+	part(house, "BoundaryCurb_East", Vector3.new(3, 3.5, 232), CFrame.new(124, groundTop + 1.75, -5), COLORS.stone, Enum.Material.Rock)
+	part(house, "BoundaryCurb_North", Vector3.new(250, 3.5, 3), CFrame.new(0, groundTop + 1.75, -119), COLORS.stone, Enum.Material.Rock)
+	part(house, "BoundaryCurb_South", Vector3.new(250, 3.5, 3), CFrame.new(0, groundTop + 1.75, 109), COLORS.stone, Enum.Material.Rock)
+	for _, x in ipairs({-124, 124}) do
+		for _, z in ipairs({-119, 109}) do
+			local post = part(house, "BoundaryMarker", Vector3.new(3.5, 7, 3.5), CFrame.new(x, groundTop + 3.5, z), Color3.fromRGB(42, 45, 45), Enum.Material.Slate)
+			local cap = part(house, "BoundaryMarkerCap", Vector3.new(4.2, 0.5, 4.2), post.CFrame * CFrame.new(0, 3.6, 0), COLORS.wood, Enum.Material.Metal)
+			local glow = Instance.new("PointLight")
+			glow.Color = Color3.fromRGB(140, 155, 154)
+			glow.Brightness = 0.18
+			glow.Range = 9
+			glow.Parent = cap
+		end
+	end
+
+	local barriers = Instance.new("Folder")
+	barriers.Name = "InvisibleSafetyBounds"
+	barriers.Parent = house
+	local function invisibleWall(name, size, cf)
+		local wall = part(barriers, name, size, cf, Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, 1)
+		wall.CastShadow = false
+		wall.CanCollide = true
+		wall.CanTouch = false
+		wall.CanQuery = false
+		return wall
+	end
+	for _, x in ipairs({-129, 129}) do
+		invisibleWall("PerimeterWall", Vector3.new(2, 90, 240), CFrame.new(x, 13, -5))
+	end
+	for _, z in ipairs({-124, 114}) do
+		invisibleWall("PerimeterWall", Vector3.new(260, 90, 2), CFrame.new(0, 13, z))
+	end
+	local catchFloor = invisibleWall("InvisibleCatchFloor", Vector3.new(280, 1, 260), CFrame.new(0, -24.5, -5))
+	catchFloor.CanTouch = true
+	return slab
+end
+
+local function deadTree(parent, x, y, z, scale, bend)
+	local trunk = part(parent, "DeadTreeTrunk", Vector3.new(1.3 * scale, 13 * scale, 1.5 * scale), CFrame.new(x, y + 6.5 * scale, z) * CFrame.Angles(0, 0, math.rad(bend)), Color3.fromRGB(39, 35, 31), Enum.Material.Wood)
+	trunk.CanCollide = false
+	for branch = -1, 1 do
+		local limb = part(parent, "DeadTreeBranch", Vector3.new(0.65 * scale, 7 * scale, 0.7 * scale), trunk.CFrame * CFrame.new(branch * 2.5 * scale, 2.4 * scale, 0) * CFrame.Angles(0, 0, math.rad(branch * 38 - 18)), Color3.fromRGB(42, 36, 31), Enum.Material.Wood)
+		limb.CanCollide = false
+	end
 end
 
 function HouseBuilder.Build(workspace)
@@ -162,6 +257,11 @@ function HouseBuilder.Build(workspace)
 
 	-- Broad shell; interior corridors are kept clear so all rooms remain traversable.
 	local height, floorGap = 15, 16
+	platform(house)
+	deadTree(house, -91, -1.75, -80, 1.2, -12)
+	deadTree(house, 94, -1.75, -83, 1.05, 15)
+	deadTree(house, -96, -1.75, 61, 0.9, 8)
+	deadTree(house, 96, -1.75, 67, 1.15, -10)
 	part(first, "Foundation", Vector3.new(116, 2, 84), CFrame.new(0, -1, 0), COLORS.metal, Enum.Material.Slate)
 	part(first, "FirstFloorBoards", Vector3.new(112, 0.7, 80), CFrame.new(0, 0.35, 0), COLORS.wood, Enum.Material.WoodPlanks)
 	wallX(first, "FrontWall", -56, 56, 0, -40, height, 0, 10)
@@ -173,6 +273,7 @@ function HouseBuilder.Build(workspace)
 	wallZTwoDoors(first, "EastHallPartition", 8, -39, 39, 0, height, -20, 20, 7)
 	wallX(first, "WestRoomDivider", -55, -9, 0, 1, height, -32, 6)
 	wallX(first, "EastRoomDivider", 9, 55, 0, 1, height, 31, 6)
+	exteriorTimber(first, "FirstFloorTimber", 0, -40.65, 40.65, -56.65, 56.65)
 	-- Room name plates and aged furnishing create readable landmarks.
 	furniture(first, "LivingRoomSofa", -36, 0.7, -23, 16, 3, 5, COLORS.cloth)
 	furniture(first, "LivingRoomCoffeeTable", -33, 0.7, -12, 9, 1.2, 4)
@@ -184,8 +285,12 @@ function HouseBuilder.Build(workspace)
 	furniture(first, "LibraryBookcase", 43, 0.7, 22, 3, 10, 12, COLORS.wood)
 	lamp(first, -44, 0.7, -31, Color3.fromRGB(188, 160, 121))
 	lamp(first, 42, 0.7, -32, Color3.fromRGB(155, 174, 181))
-	window(first, -55.4, 8, -22, 11, 6, math.rad(90))
-	window(first, 55.4, 8, 18, 11, 6, math.rad(90))
+	window(first, -55.4, 8, -22, 11, 6, math.rad(90), false)
+	window(first, 55.4, 8, 18, 11, 6, math.rad(90), true)
+	part(first, "TornLivingRoomRug", Vector3.new(18, 0.08, 13), CFrame.new(-34, 0.76, -23), Color3.fromRGB(48, 48, 46), Enum.Material.Fabric)
+	part(first, "HallRunner", Vector3.new(7, 0.08, 48), CFrame.new(0, 0.76, 0), Color3.fromRGB(43, 46, 46), Enum.Material.Fabric)
+	part(first, "KitchenSinkBasin", Vector3.new(4.8, 0.35, 2.2), CFrame.new(-34, 4.65, 20), Color3.fromRGB(56, 65, 66), Enum.Material.Metal)
+	part(first, "ColdStove", Vector3.new(5, 3.2, 3.2), CFrame.new(-48, 2.3, 22), Color3.fromRGB(37, 42, 43), Enum.Material.Metal)
 	drawer(inter, "EntryConsoleDrawer", -4, 0.7, -31)
 	drawer(inter, "KitchenSideboardDrawer", -43, 0.7, 11)
 	drawer(inter, "DiningSideboardDrawer", 42, 0.7, -29)
@@ -193,14 +298,15 @@ function HouseBuilder.Build(workspace)
 	battery(inter, 21, 9.7, 19)
 	door(inter, "FrontDoor", 0, 0.7, -39.2, 9, 13)
 	stairs(first, "MainStaircase", 0, 0.7, -30, 23, 0.65, 1.6, 9, 1)
+	part(second, "MainStairLanding", Vector3.new(9, 0.8, 1.14), CFrame.new(0, 16, 7.43), COLORS.woodLight, Enum.Material.WoodPlanks)
 
 	local y2 = floorGap
 	-- Leave a stairwell void above the main stairs; the stair flight reaches the
 	-- second-floor landing instead of colliding with a continuous floor slab.
 	part(second, "SecondFloorBoards_North", Vector3.new(112, 0.8, 8), CFrame.new(0, y2, -36), COLORS.wood, Enum.Material.WoodPlanks)
 	part(second, "SecondFloorBoards_South", Vector3.new(112, 0.8, 32), CFrame.new(0, y2, 24), COLORS.wood, Enum.Material.WoodPlanks)
-	part(second, "SecondFloorBoards_West", Vector3.new(50, 0.8, 40), CFrame.new(-31, y2, -12), COLORS.wood, Enum.Material.WoodPlanks)
-	part(second, "SecondFloorBoards_East", Vector3.new(50, 0.8, 40), CFrame.new(31, y2, -12), COLORS.wood, Enum.Material.WoodPlanks)
+	part(second, "SecondFloorBoards_West", Vector3.new(52, 0.8, 40), CFrame.new(-30, y2, -12), COLORS.wood, Enum.Material.WoodPlanks)
+	part(second, "SecondFloorBoards_East", Vector3.new(52, 0.8, 40), CFrame.new(30, y2, -12), COLORS.wood, Enum.Material.WoodPlanks)
 	wallX(second, "FrontWall", -56, 56, y2 + 0.4, -40, height, 0, 10)
 	wallX(second, "RearWall", -56, 56, y2 + 0.4, 40, height)
 	wallZ(second, "WestWall", -56, -40, 40, y2 + 0.4, height)
@@ -209,6 +315,7 @@ function HouseBuilder.Build(workspace)
 	wallZTwoDoors(second, "EastHallPartition", 8, -39, 39, y2 + 0.4, height, -20, 20, 7)
 	wallX(second, "BedroomDivider", -55, -9, y2 + 0.4, 1, height, -32, 6)
 	wallX(second, "BathroomDivider", 9, 55, y2 + 0.4, 1, height, 31, 6)
+	exteriorTimber(second, "SecondFloorTimber", y2 + 0.4, -40.65, 40.65, -56.65, 56.65)
 	furniture(second, "BedroomOneBed", -35, y2 + 0.8, -24, 15, 2.8, 9, COLORS.cloth)
 	furniture(second, "BedroomTwoBed", 34, y2 + 0.8, -24, 15, 2.8, 9, COLORS.cloth)
 	furniture(second, "BathroomTub", 35, y2 + 0.8, 19, 13, 2.4, 5, Color3.fromRGB(82, 91, 94))
@@ -218,8 +325,16 @@ function HouseBuilder.Build(workspace)
 	drawer(inter, "AtticLandingCabinetDrawer", -4, y2 + 0.8, 28)
 	door(inter, "BedroomDoorOne", -8.2, y2 + 0.4, -18, 6, 13, math.rad(90))
 	door(inter, "BedroomDoorTwo", 8.2, y2 + 0.4, 20, 6, 13, math.rad(90))
-	window(second, -55.4, y2 + 8, 21, 12, 6, math.rad(90))
-	window(second, 55.4, y2 + 8, -21, 12, 6, math.rad(90))
+	window(second, -55.4, y2 + 8, 21, 12, 6, math.rad(90), true)
+	window(second, 55.4, y2 + 8, -21, 12, 6, math.rad(90), false)
+	part(second, "BedroomOneMattress", Vector3.new(12, 0.65, 7), CFrame.new(-35, y2 + 4.3, -24), Color3.fromRGB(75, 77, 76), Enum.Material.Fabric)
+	part(second, "BedroomOnePillow", Vector3.new(5, 0.45, 2.2), CFrame.new(-35, y2 + 4.85, -27), Color3.fromRGB(108, 109, 104), Enum.Material.Fabric)
+	part(second, "BedroomTwoMattress", Vector3.new(12, 0.65, 7), CFrame.new(34, y2 + 4.3, -24), Color3.fromRGB(71, 72, 71), Enum.Material.Fabric)
+	part(second, "BedroomTwoPillow", Vector3.new(5, 0.45, 2.2), CFrame.new(34, y2 + 4.85, -27), Color3.fromRGB(101, 102, 99), Enum.Material.Fabric)
+	part(second, "BathroomTilePatch", Vector3.new(44, 0.06, 34), CFrame.new(32, y2 + 0.44, 22), Color3.fromRGB(59, 64, 64), Enum.Material.Cobblestone)
+	furniture(second, "BathroomSink", 47, y2 + 0.8, 28, 4.5, 3.2, 3, Color3.fromRGB(76, 81, 80))
+	part(second, "BathroomMirror", Vector3.new(4.5, 5, 0.18), CFrame.new(47, y2 + 6.2, 32), Color3.fromRGB(91, 105, 108), Enum.Material.Glass, 0.32)
+	furniture(second, "BathroomToiletBase", 21, y2 + 0.8, 28, 3.2, 2.4, 4, Color3.fromRGB(80, 84, 82))
 	lamp(second, -17, y2 + 0.8, -30, Color3.fromRGB(168, 155, 139))
 	lamp(second, 17, y2 + 0.8, 30, Color3.fromRGB(141, 158, 167))
 	stairs(second, "AtticStairs", 0, y2 + 0.4, 35, 27, 0.63, 1, 7, -1)
@@ -227,8 +342,8 @@ function HouseBuilder.Build(workspace)
 	local y3 = 34
 	-- Open the attic stairwell through the floor so the upper flight is walkable.
 	part(attic, "AtticFloor_North", Vector3.new(108, 0.8, 48), CFrame.new(0, y3, -16), COLORS.wood, Enum.Material.WoodPlanks)
-	part(attic, "AtticFloor_West", Vector3.new(42, 0.8, 32), CFrame.new(-33, y3, 24), COLORS.wood, Enum.Material.WoodPlanks)
-	part(attic, "AtticFloor_East", Vector3.new(42, 0.8, 32), CFrame.new(33, y3, 24), COLORS.wood, Enum.Material.WoodPlanks)
+	part(attic, "AtticFloor_West", Vector3.new(50.8, 0.8, 32), CFrame.new(-28.6, y3, 24), COLORS.wood, Enum.Material.WoodPlanks)
+	part(attic, "AtticFloor_East", Vector3.new(50.8, 0.8, 32), CFrame.new(28.6, y3, 24), COLORS.wood, Enum.Material.WoodPlanks)
 	-- Low eaves, exposed rafters, and cramped storage corners.
 	for i = -5, 5 do
 		local x = i * 9
@@ -236,8 +351,13 @@ function HouseBuilder.Build(workspace)
 		beam.CanCollide = false
 	end
 	local pitch = math.atan(16 / 54)
-	part(attic, "RoofSlope_West", Vector3.new(56.5, 1.4, 74), CFrame.new(-27, y3 + 8, 0) * CFrame.Angles(0, 0, pitch), Color3.fromRGB(36, 42, 44), Enum.Material.Slate)
-	part(attic, "RoofSlope_East", Vector3.new(56.5, 1.4, 74), CFrame.new(27, y3 + 8, 0) * CFrame.Angles(0, 0, -pitch), Color3.fromRGB(36, 42, 44), Enum.Material.Slate)
+	local westRoof = part(attic, "RoofSlope_West", Vector3.new(56.5, 1.4, 74), CFrame.new(-27, y3 + 8, 0) * CFrame.Angles(0, 0, pitch), Color3.fromRGB(31, 36, 38), Enum.Material.Slate)
+	local eastRoof = part(attic, "RoofSlope_East", Vector3.new(56.5, 1.4, 74), CFrame.new(27, y3 + 8, 0) * CFrame.Angles(0, 0, -pitch), Color3.fromRGB(31, 36, 38), Enum.Material.Slate)
+	for row = -4, 4 do
+		local offsetZ = row * 8
+		part(attic, "RoofShingleBand_West", Vector3.new(56.6, 0.22, 0.32), westRoof.CFrame * CFrame.new(0, 0.78, offsetZ), Color3.fromRGB(24, 29, 31), Enum.Material.Slate)
+		part(attic, "RoofShingleBand_East", Vector3.new(56.6, 0.22, 0.32), eastRoof.CFrame * CFrame.new(0, 0.78, offsetZ), Color3.fromRGB(24, 29, 31), Enum.Material.Slate)
+	end
 	wallZ(attic, "AtticWestGable", -54, -36, 36, y3 + 0.4, 7)
 	wallZ(attic, "AtticEastGable", 54, -36, 36, y3 + 0.4, 7)
 	wallX(attic, "AtticFrontGable", -54, 54, y3 + 0.4, -36, 7)
@@ -253,6 +373,11 @@ function HouseBuilder.Build(workspace)
 
 	local porch = part(house, "RottenPorch", Vector3.new(20, 0.7, 8), CFrame.new(0, 0.1, -46), COLORS.woodLight, Enum.Material.WoodPlanks)
 	porch:SetAttribute("Detail", "Front approach")
+	stairs(house, "EntranceSteps", 0, -2, -62, 6, 0.35, 2, 8, 1)
+	part(house, "PorchCanopy", Vector3.new(20, 0.8, 9), CFrame.new(0, 14.2, -46), COLORS.wood, Enum.Material.WoodPlanks)
+	for _, x in ipairs({-8, 8}) do
+		part(house, "PorchColumn", Vector3.new(0.8, 12.5, 0.8), CFrame.new(x, 7.55, -49), COLORS.woodLight, Enum.Material.Wood)
+	end
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "HouseSpawn"
 	spawn.Size = Vector3.new(5, 1, 5)

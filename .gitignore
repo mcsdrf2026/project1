@@ -2,3 +2,4 @@ work/
 *.tmp
 *.log
 *.bak
+*.rbxlx.lock
