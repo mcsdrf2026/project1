@@ -545,7 +545,7 @@ function HouseBuilder.Build(workspace)
 		part(second, "MainStairwellSideGuard", Vector3.new(0.3, 3.5, 38.8), CFrame.new(x, y2 + 2.15, -12.6), COLORS.wood, Enum.Material.Wood)
 	end
 	part(second, "MainStairwellEndGuard", Vector3.new(8.6, 3.5, 0.3), CFrame.new(0, y2 + 2.15, -32.15), COLORS.wood, Enum.Material.Wood)
-	wallX(second, "FrontWall", -56, 56, y2 + 0.4, -40, height, 0, 10)
+	wallX(second, "FrontWall", -56, 56, y2 + 0.4, -40, height)
 	wallX(second, "RearWall", -56, 56, y2 + 0.4, 40, height)
 	wallZ(second, "WestWall", -56, -40, 40, y2 + 0.4, height)
 	wallZ(second, "EastWall", 56, -40, 40, y2 + 0.4, height)
@@ -572,7 +572,6 @@ function HouseBuilder.Build(workspace)
 	furniture(second, "BathroomVanity", 47, y2 + 0.8, 33, 8, 3, 3, COLORS.wood)
 	local d1 = drawer(inter, "BedroomOneNightstandDrawer", -43, y2 + 0.8, -17)
 	local d2 = drawer(inter, "BedroomTwoNightstandDrawer", 42, y2 + 0.8, -16)
-	drawer(inter, "AtticLandingCabinetDrawer", -4, y2 + 0.8, 28)
 	door(inter, "BedroomDoorOne", -8.2, y2 + 0.4, -20, 5.8, 13.7, math.rad(90))
 	door(inter, "BedroomDoorTwo", 8.2, y2 + 0.4, 20, 5.8, 13.7, math.rad(90))
 	window(second, -55.4, y2 + 8, 21, 12, 6, math.rad(90), true)
@@ -629,6 +628,11 @@ function HouseBuilder.Build(workspace)
 
 	local porch = part(house, "RottenPorch", Vector3.new(20, 0.7, 8), CFrame.new(0, 0.1, -46), COLORS.woodLight, Enum.Material.WoodPlanks)
 	porch:SetAttribute("Detail", "Front approach")
+	-- Continuous footing through the entrance; decorative trim is not a step.
+	part(house, "FrontDoorThreshold", Vector3.new(10, 0.7, 2.4), CFrame.new(0, 0.35, -41), COLORS.woodLight, Enum.Material.WoodPlanks)
+	for _, trim in first:GetDescendants() do
+		if trim:IsA("BasePart") and string.find(trim.Name, "FrontBelt", 1, true) then trim.CanCollide = false end
+	end
 	stairs(house, "EntranceSteps", 0, -2, -62, 6, 0.35, 2, 8, 1)
 	part(house, "PorchCanopy", Vector3.new(20, 0.8, 9), CFrame.new(0, 14.2, -46), COLORS.wood, Enum.Material.WoodPlanks)
 	for _, x in ipairs({-8, 8}) do
@@ -641,27 +645,9 @@ function HouseBuilder.Build(workspace)
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Transparency = 1
-	spawn.CanCollide = true
+	-- Keep the spawn trigger from becoming a raised invisible ledge on the porch.
+	spawn.CanCollide = false
 	spawn.Parent = house
-	-- Keep co-op spawns near the shared flashlight pickup while separating
-	-- characters around the porch approach. These invisible pads also provide
-	-- solid footing above the outdoor platform.
-	local coopSpawnPositions = {
-		Vector3.new(12, 0.45, -46),
-		Vector3.new(12, 0.45, -52),
-		Vector3.new(6, 0.45, -52),
-	}
-	for index, position in ipairs(coopSpawnPositions) do
-		local coOpSpawn = Instance.new("SpawnLocation")
-		coOpSpawn.Name = "CoopSpawn" .. index
-		coOpSpawn.Size = Vector3.new(4, 1, 4)
-		coOpSpawn.CFrame = CFrame.new(position)
-		coOpSpawn.Anchored = true
-		coOpSpawn.Neutral = true
-		coOpSpawn.Transparency = 1
-		coOpSpawn.CanCollide = true
-		coOpSpawn.Parent = house
-	end
 	return house
 end
 

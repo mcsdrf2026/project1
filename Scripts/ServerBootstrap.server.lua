@@ -170,6 +170,11 @@ local function removeUntrustedBehavior(instance)
 			or descendant:IsA("Light")
 			or descendant:IsA("ProximityPrompt")
 			or descendant:IsA("JointInstance")
+			-- WeldConstraints from this Toolbox asset can still point outside the
+			-- cloned flashlight (including back to its anchored world pickup).
+			-- Never carry source joints into a character Tool; rebuild only the
+			-- internal welds below after each part has been cloned.
+			or descendant:IsA("WeldConstraint")
 			or descendant:IsA("Constraint")
 			or descendant:IsA("ClickDetector")
 			or descendant:IsA("DragDetector")
@@ -314,6 +319,9 @@ local function buildFlashlightTool(sourceModel)
 		or sourceModel:FindFirstChild("FlashlightBody", true)
 		or sourceModel:FindFirstChild("Body", true)
 		or sourceModel:FindFirstChildWhichIsA("BasePart", true)
+	-- Toolbox viewmodels often contain an off-axis `Holder` used only by their
+	-- camera script. Anchor the Tool to the actual flashlight body instead.
+	local gripAnchor = sourcePrimary
 	local muzzleCFrame
 	if sourcePrimary then
 		-- An asset can provide a correctly oriented lens attachment. Preserve its
@@ -384,7 +392,7 @@ local function buildFlashlightTool(sourceModel)
 		clone.CanQuery = false
 		clone.Massless = true
 		clone.CFrame = CFrame.new()
-		if original == sourcePrimary and not handle then
+		if original == gripAnchor and not handle then
 			clone.Name = "Handle"
 			handle = clone
 		end
@@ -395,7 +403,7 @@ local function buildFlashlightTool(sourceModel)
 	handle.CFrame = CFrame.new()
 	for _, entry in clones do
 		if entry.clone ~= handle then
-			entry.clone.CFrame = sourcePrimary.CFrame:ToObjectSpace(entry.original.CFrame)
+			entry.clone.CFrame = gripAnchor.CFrame:ToObjectSpace(entry.original.CFrame)
 			local weld = Instance.new("WeldConstraint")
 			weld.Part0 = handle
 			weld.Part1 = entry.clone
@@ -404,7 +412,8 @@ local function buildFlashlightTool(sourceModel)
 	end
 	local customGrip = sourceModel:GetAttribute("ToolGrip")
 	if typeof(customGrip) ~= "CFrame" and sourcePrimary then customGrip = sourcePrimary:GetAttribute("ToolGrip") end
-	tool.Grip = typeof(customGrip) == "CFrame" and customGrip or Config.FlashlightGrip
+	tool.Grip = typeof(customGrip) == "CFrame" and customGrip
+		or (gripAnchor ~= sourcePrimary and CFrame.identity or Config.FlashlightGrip)
 	local emitter = Instance.new("Attachment")
 	emitter.Name = "BeamOrigin"
 	emitter.CFrame = muzzleCFrame or CFrame.new(0, 0, -math.max(handle.Size.Z / 2, 0.3))

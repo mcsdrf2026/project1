@@ -1444,11 +1444,62 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+
+-- The compact horror HUD handles the only Tool; hide Roblox's old hotbar icon.
+task.spawn(function()
+	for _ = 1, 5 do
+		if pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end) then return end
+		task.wait(0.5)
+	end
+end)
 
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("GameConfig"))
 local remote = ReplicatedStorage:WaitForChild(Config.RemoteFolderName):WaitForChild(Config.RemoteName)
 local state = { charge = Config.StartingCharge, batteries = 0, hasFlashlight = false, flashlightOn = false }
+local localBeamAnchor
+local localBeamSpot
+local localNearFill
+
+local function setLocalBeamEnabled(enabled)
+	if localBeamSpot then localBeamSpot.Enabled = enabled end
+	if localNearFill then localNearFill.Enabled = enabled end
+end
+
+local function ensureLocalBeam()
+	if localBeamAnchor then return end
+	localBeamAnchor = Instance.new("Part")
+	localBeamAnchor.Name = "LocalFlashlightEmitter"
+	localBeamAnchor.Size = Vector3.new(0.1, 0.1, 0.1)
+	localBeamAnchor.Transparency = 1
+	localBeamAnchor.Anchored = true
+	localBeamAnchor.CanCollide = false
+	localBeamAnchor.CanTouch = false
+	localBeamAnchor.CanQuery = false
+	localBeamAnchor.CastShadow = false
+	localBeamAnchor.Parent = workspace
+
+	localBeamSpot = Instance.new("SpotLight")
+	localBeamSpot.Name = "LocalFlashlightBeam"
+	localBeamSpot.Face = Enum.NormalId.Front
+	localBeamSpot.Range = Config.FlashlightRange
+	localBeamSpot.Brightness = Config.FlashlightBrightness
+	localBeamSpot.Angle = Config.FlashlightAngle
+	localBeamSpot.Color = Color3.fromRGB(218, 229, 226)
+	localBeamSpot.Shadows = true
+	localBeamSpot.Enabled = false
+	localBeamSpot.Parent = localBeamAnchor
+
+	localNearFill = Instance.new("PointLight")
+	localNearFill.Name = "LocalFlashlightNearFill"
+	localNearFill.Range = Config.FlashlightNearFillRange
+	localNearFill.Brightness = Config.FlashlightNearFillBrightness
+	localNearFill.Color = localBeamSpot.Color
+	localNearFill.Shadows = false
+	localNearFill.Enabled = false
+	localNearFill.Parent = localBeamAnchor
+end
 
 local screen = Instance.new("ScreenGui")
 screen.Name = "HouseHUD"
@@ -1562,18 +1613,41 @@ remote.OnClientEvent:Connect(function(payload)
 	state.hasFlashlight = payload.hasFlashlight == true
 	state.flashlightOn = payload.flashlightOn == true
 	renderState()
+	setLocalBeamEnabled(state.hasFlashlight and state.flashlightOn)
 end)
 
 remote:FireServer("ClientReady")
 
 local nextAimUpdate = 0
 RunService.RenderStepped:Connect(function()
-	if not state.hasFlashlight or not state.flashlightOn then return end
+	if not state.hasFlashlight or not state.flashlightOn then
+		setLocalBeamEnabled(false)
+		return
+	end
+	local character = player.Character
+	local tool = character and character:FindFirstChild(Config.FlashlightToolName)
+	local muzzle = tool and tool:FindFirstChild("BeamOrigin", true)
+	if not muzzle or not muzzle:IsA("Attachment") then
+		setLocalBeamEnabled(false)
+		return
+	end
+	ensureLocalBeam()
+	local camera = workspace.CurrentCamera
+	if not camera then return end
+	local direction = camera.CFrame.LookVector
+	local up = math.abs(direction:Dot(Vector3.yAxis)) > 0.98 and Vector3.zAxis or Vector3.yAxis
+	localBeamAnchor.CFrame = CFrame.lookAt(muzzle.WorldPosition, muzzle.WorldPosition + direction, up)
+	setLocalBeamEnabled(true)
+	-- The local beam follows the current camera immediately; the server beam
+	-- remains the replicated visual for other players and stays battery-authoritative.
+	local replicatedBeam = tool:FindFirstChild("FlashlightBeam", true)
+	local replicatedFill = tool:FindFirstChild("FlashlightNearFill", true)
+	if replicatedBeam and replicatedBeam:IsA("Light") then replicatedBeam.Enabled = false end
+	if replicatedFill and replicatedFill:IsA("Light") then replicatedFill.Enabled = false end
 	local now = os.clock()
 	if now < nextAimUpdate then return end
 	nextAimUpdate = now + Config.FlashlightAimInterval
-	local camera = workspace.CurrentCamera
-	if camera then remote:FireServer("AimFlashlight", camera.CFrame.LookVector) end
+	remote:FireServer("AimFlashlight", direction)
 end)
 
 renderState()
@@ -2018,11 +2092,11 @@ local Config = {
 	FlashlightDrainPerSecond = 0.25,
 	-- A focused beam with a little near fill stays readable from the hand to
 	-- the far end of the house without widening the beam excessively.
-	FlashlightRange = 92,
-	FlashlightBrightness = 12,
-	FlashlightAngle = 42,
-	FlashlightNearFillRange = 9,
-	FlashlightNearFillBrightness = 0.55,
+	FlashlightRange = 110,
+	FlashlightBrightness = 20,
+	FlashlightAngle = 46,
+	FlashlightNearFillRange = 16,
+	FlashlightNearFillBrightness = 1.25,
 	-- Toolbox models can override this with a ToolGrip CFrame attribute after
 	-- inspecting the asset's actual handle axis in Studio.
 	FlashlightGrip = CFrame.new(0, -0.15, -0.55),
@@ -2604,7 +2678,7 @@ function HouseBuilder.Build(workspace)
 		part(second, "MainStairwellSideGuard", Vector3.new(0.3, 3.5, 38.8), CFrame.new(x, y2 + 2.15, -12.6), COLORS.wood, Enum.Material.Wood)
 	end
 	part(second, "MainStairwellEndGuard", Vector3.new(8.6, 3.5, 0.3), CFrame.new(0, y2 + 2.15, -32.15), COLORS.wood, Enum.Material.Wood)
-	wallX(second, "FrontWall", -56, 56, y2 + 0.4, -40, height, 0, 10)
+	wallX(second, "FrontWall", -56, 56, y2 + 0.4, -40, height)
 	wallX(second, "RearWall", -56, 56, y2 + 0.4, 40, height)
 	wallZ(second, "WestWall", -56, -40, 40, y2 + 0.4, height)
 	wallZ(second, "EastWall", 56, -40, 40, y2 + 0.4, height)
@@ -2631,7 +2705,6 @@ function HouseBuilder.Build(workspace)
 	furniture(second, "BathroomVanity", 47, y2 + 0.8, 33, 8, 3, 3, COLORS.wood)
 	local d1 = drawer(inter, "BedroomOneNightstandDrawer", -43, y2 + 0.8, -17)
 	local d2 = drawer(inter, "BedroomTwoNightstandDrawer", 42, y2 + 0.8, -16)
-	drawer(inter, "AtticLandingCabinetDrawer", -4, y2 + 0.8, 28)
 	door(inter, "BedroomDoorOne", -8.2, y2 + 0.4, -20, 5.8, 13.7, math.rad(90))
 	door(inter, "BedroomDoorTwo", 8.2, y2 + 0.4, 20, 5.8, 13.7, math.rad(90))
 	window(second, -55.4, y2 + 8, 21, 12, 6, math.rad(90), true)
@@ -2688,6 +2761,11 @@ function HouseBuilder.Build(workspace)
 
 	local porch = part(house, "RottenPorch", Vector3.new(20, 0.7, 8), CFrame.new(0, 0.1, -46), COLORS.woodLight, Enum.Material.WoodPlanks)
 	porch:SetAttribute("Detail", "Front approach")
+	-- Continuous footing through the entrance; decorative trim is not a step.
+	part(house, "FrontDoorThreshold", Vector3.new(10, 0.7, 2.4), CFrame.new(0, 0.35, -41), COLORS.woodLight, Enum.Material.WoodPlanks)
+	for _, trim in first:GetDescendants() do
+		if trim:IsA("BasePart") and string.find(trim.Name, "FrontBelt", 1, true) then trim.CanCollide = false end
+	end
 	stairs(house, "EntranceSteps", 0, -2, -62, 6, 0.35, 2, 8, 1)
 	part(house, "PorchCanopy", Vector3.new(20, 0.8, 9), CFrame.new(0, 14.2, -46), COLORS.wood, Enum.Material.WoodPlanks)
 	for _, x in ipairs({-8, 8}) do
@@ -2700,27 +2778,9 @@ function HouseBuilder.Build(workspace)
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Transparency = 1
-	spawn.CanCollide = true
+	-- Keep the spawn trigger from becoming a raised invisible ledge on the porch.
+	spawn.CanCollide = false
 	spawn.Parent = house
-	-- Keep co-op spawns near the shared flashlight pickup while separating
-	-- characters around the porch approach. These invisible pads also provide
-	-- solid footing above the outdoor platform.
-	local coopSpawnPositions = {
-		Vector3.new(12, 0.45, -46),
-		Vector3.new(12, 0.45, -52),
-		Vector3.new(6, 0.45, -52),
-	}
-	for index, position in ipairs(coopSpawnPositions) do
-		local coOpSpawn = Instance.new("SpawnLocation")
-		coOpSpawn.Name = "CoopSpawn" .. index
-		coOpSpawn.Size = Vector3.new(4, 1, 4)
-		coOpSpawn.CFrame = CFrame.new(position)
-		coOpSpawn.Anchored = true
-		coOpSpawn.Neutral = true
-		coOpSpawn.Transparency = 1
-		coOpSpawn.CanCollide = true
-		coOpSpawn.Parent = house
-	end
 	return house
 end
 
@@ -3178,11 +3238,9 @@ local GARLAND_RUNS = {
 	{ center = Vector3.new(55.7, 8, 18), length = 10, axis = "Z" },
 	{ center = Vector3.new(-55.7, 24, 21), length = 11, axis = "Z" },
 	{ center = Vector3.new(55.7, 24, -21), length = 11, axis = "Z" },
-	-- Kept high above the doors and walking line inside the house.
-	{ center = Vector3.new(0, 14, 0), length = 72, axis = "Z" },
+	-- Decorations stay on side-room walls; leave the central stairwells clear.
 	{ center = Vector3.new(-30, 14, 1), length = 20, axis = "X" },
 	{ center = Vector3.new(30, 14, 1), length = 20, axis = "X" },
-	{ center = Vector3.new(0, 30, 0), length = 70, axis = "Z" },
 	{ center = Vector3.new(0, 47, 0), length = 45, axis = "X" },
 }
 
@@ -3704,6 +3762,9 @@ local function buildFlashlightTool(sourceModel)
 		or sourceModel:FindFirstChild("FlashlightBody", true)
 		or sourceModel:FindFirstChild("Body", true)
 		or sourceModel:FindFirstChildWhichIsA("BasePart", true)
+	-- Toolbox viewmodels often contain an off-axis `Holder` used only by their
+	-- camera script. Anchor the Tool to the actual flashlight body instead.
+	local gripAnchor = sourcePrimary
 	local muzzleCFrame
 	if sourcePrimary then
 		-- An asset can provide a correctly oriented lens attachment. Preserve its
@@ -3774,7 +3835,7 @@ local function buildFlashlightTool(sourceModel)
 		clone.CanQuery = false
 		clone.Massless = true
 		clone.CFrame = CFrame.new()
-		if original == sourcePrimary and not handle then
+		if original == gripAnchor and not handle then
 			clone.Name = "Handle"
 			handle = clone
 		end
@@ -3785,7 +3846,7 @@ local function buildFlashlightTool(sourceModel)
 	handle.CFrame = CFrame.new()
 	for _, entry in clones do
 		if entry.clone ~= handle then
-			entry.clone.CFrame = sourcePrimary.CFrame:ToObjectSpace(entry.original.CFrame)
+			entry.clone.CFrame = gripAnchor.CFrame:ToObjectSpace(entry.original.CFrame)
 			local weld = Instance.new("WeldConstraint")
 			weld.Part0 = handle
 			weld.Part1 = entry.clone
@@ -3794,7 +3855,8 @@ local function buildFlashlightTool(sourceModel)
 	end
 	local customGrip = sourceModel:GetAttribute("ToolGrip")
 	if typeof(customGrip) ~= "CFrame" and sourcePrimary then customGrip = sourcePrimary:GetAttribute("ToolGrip") end
-	tool.Grip = typeof(customGrip) == "CFrame" and customGrip or Config.FlashlightGrip
+	tool.Grip = typeof(customGrip) == "CFrame" and customGrip
+		or (gripAnchor ~= sourcePrimary and CFrame.identity or Config.FlashlightGrip)
 	local emitter = Instance.new("Attachment")
 	emitter.Name = "BeamOrigin"
 	emitter.CFrame = muzzleCFrame or CFrame.new(0, 0, -math.max(handle.Size.Z / 2, 0.3))

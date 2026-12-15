@@ -4,11 +4,62 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+
+-- The compact horror HUD handles the only Tool; hide Roblox's old hotbar icon.
+task.spawn(function()
+	for _ = 1, 5 do
+		if pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end) then return end
+		task.wait(0.5)
+	end
+end)
 
 local player = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("GameConfig"))
 local remote = ReplicatedStorage:WaitForChild(Config.RemoteFolderName):WaitForChild(Config.RemoteName)
 local state = { charge = Config.StartingCharge, batteries = 0, hasFlashlight = false, flashlightOn = false }
+local localBeamAnchor
+local localBeamSpot
+local localNearFill
+
+local function setLocalBeamEnabled(enabled)
+	if localBeamSpot then localBeamSpot.Enabled = enabled end
+	if localNearFill then localNearFill.Enabled = enabled end
+end
+
+local function ensureLocalBeam()
+	if localBeamAnchor then return end
+	localBeamAnchor = Instance.new("Part")
+	localBeamAnchor.Name = "LocalFlashlightEmitter"
+	localBeamAnchor.Size = Vector3.new(0.1, 0.1, 0.1)
+	localBeamAnchor.Transparency = 1
+	localBeamAnchor.Anchored = true
+	localBeamAnchor.CanCollide = false
+	localBeamAnchor.CanTouch = false
+	localBeamAnchor.CanQuery = false
+	localBeamAnchor.CastShadow = false
+	localBeamAnchor.Parent = workspace
+
+	localBeamSpot = Instance.new("SpotLight")
+	localBeamSpot.Name = "LocalFlashlightBeam"
+	localBeamSpot.Face = Enum.NormalId.Front
+	localBeamSpot.Range = Config.FlashlightRange
+	localBeamSpot.Brightness = Config.FlashlightBrightness
+	localBeamSpot.Angle = Config.FlashlightAngle
+	localBeamSpot.Color = Color3.fromRGB(218, 229, 226)
+	localBeamSpot.Shadows = true
+	localBeamSpot.Enabled = false
+	localBeamSpot.Parent = localBeamAnchor
+
+	localNearFill = Instance.new("PointLight")
+	localNearFill.Name = "LocalFlashlightNearFill"
+	localNearFill.Range = Config.FlashlightNearFillRange
+	localNearFill.Brightness = Config.FlashlightNearFillBrightness
+	localNearFill.Color = localBeamSpot.Color
+	localNearFill.Shadows = false
+	localNearFill.Enabled = false
+	localNearFill.Parent = localBeamAnchor
+end
 
 local screen = Instance.new("ScreenGui")
 screen.Name = "HouseHUD"
@@ -122,18 +173,41 @@ remote.OnClientEvent:Connect(function(payload)
 	state.hasFlashlight = payload.hasFlashlight == true
 	state.flashlightOn = payload.flashlightOn == true
 	renderState()
+	setLocalBeamEnabled(state.hasFlashlight and state.flashlightOn)
 end)
 
 remote:FireServer("ClientReady")
 
 local nextAimUpdate = 0
 RunService.RenderStepped:Connect(function()
-	if not state.hasFlashlight or not state.flashlightOn then return end
+	if not state.hasFlashlight or not state.flashlightOn then
+		setLocalBeamEnabled(false)
+		return
+	end
+	local character = player.Character
+	local tool = character and character:FindFirstChild(Config.FlashlightToolName)
+	local muzzle = tool and tool:FindFirstChild("BeamOrigin", true)
+	if not muzzle or not muzzle:IsA("Attachment") then
+		setLocalBeamEnabled(false)
+		return
+	end
+	ensureLocalBeam()
+	local camera = workspace.CurrentCamera
+	if not camera then return end
+	local direction = camera.CFrame.LookVector
+	local up = math.abs(direction:Dot(Vector3.yAxis)) > 0.98 and Vector3.zAxis or Vector3.yAxis
+	localBeamAnchor.CFrame = CFrame.lookAt(muzzle.WorldPosition, muzzle.WorldPosition + direction, up)
+	setLocalBeamEnabled(true)
+	-- The local beam follows the current camera immediately; the server beam
+	-- remains the replicated visual for other players and stays battery-authoritative.
+	local replicatedBeam = tool:FindFirstChild("FlashlightBeam", true)
+	local replicatedFill = tool:FindFirstChild("FlashlightNearFill", true)
+	if replicatedBeam and replicatedBeam:IsA("Light") then replicatedBeam.Enabled = false end
+	if replicatedFill and replicatedFill:IsA("Light") then replicatedFill.Enabled = false end
 	local now = os.clock()
 	if now < nextAimUpdate then return end
 	nextAimUpdate = now + Config.FlashlightAimInterval
-	local camera = workspace.CurrentCamera
-	if camera then remote:FireServer("AimFlashlight", camera.CFrame.LookVector) end
+	remote:FireServer("AimFlashlight", direction)
 end)
 
 renderState()

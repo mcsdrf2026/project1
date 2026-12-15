@@ -435,11 +435,9 @@ local GARLAND_RUNS = {
 	{ center = Vector3.new(55.7, 8, 18), length = 10, axis = "Z" },
 	{ center = Vector3.new(-55.7, 24, 21), length = 11, axis = "Z" },
 	{ center = Vector3.new(55.7, 24, -21), length = 11, axis = "Z" },
-	-- Kept high above the doors and walking line inside the house.
-	{ center = Vector3.new(0, 14, 0), length = 72, axis = "Z" },
+	-- Decorations stay on side-room walls; leave the central stairwells clear.
 	{ center = Vector3.new(-30, 14, 1), length = 20, axis = "X" },
 	{ center = Vector3.new(30, 14, 1), length = 20, axis = "X" },
-	{ center = Vector3.new(0, 30, 0), length = 70, axis = "Z" },
 	{ center = Vector3.new(0, 47, 0), length = 45, axis = "X" },
 }
 

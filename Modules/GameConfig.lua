@@ -6,11 +6,11 @@ local Config = {
 	FlashlightDrainPerSecond = 0.25,
 	-- A focused beam with a little near fill stays readable from the hand to
 	-- the far end of the house without widening the beam excessively.
-	FlashlightRange = 92,
-	FlashlightBrightness = 12,
-	FlashlightAngle = 42,
-	FlashlightNearFillRange = 9,
-	FlashlightNearFillBrightness = 0.55,
+	FlashlightRange = 110,
+	FlashlightBrightness = 20,
+	FlashlightAngle = 46,
+	FlashlightNearFillRange = 16,
+	FlashlightNearFillBrightness = 1.25,
 	-- Toolbox models can override this with a ToolGrip CFrame attribute after
 	-- inspecting the asset's actual handle axis in Studio.
 	FlashlightGrip = CFrame.new(0, -0.15, -0.55),
