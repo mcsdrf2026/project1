@@ -3618,6 +3618,11 @@ local function removeUntrustedBehavior(instance)
 			or descendant:IsA("Light")
 			or descendant:IsA("ProximityPrompt")
 			or descendant:IsA("JointInstance")
+			-- WeldConstraints from this Toolbox asset can still point outside the
+			-- cloned flashlight (including back to its anchored world pickup).
+			-- Never carry source joints into a character Tool; rebuild only the
+			-- internal welds below after each part has been cloned.
+			or descendant:IsA("WeldConstraint")
 			or descendant:IsA("Constraint")
 			or descendant:IsA("ClickDetector")
 			or descendant:IsA("DragDetector")
