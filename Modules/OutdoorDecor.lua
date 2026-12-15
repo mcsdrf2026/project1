@@ -112,6 +112,103 @@ local function scaleModelHeight(model, targetHeight)
 	return getBounds(model) ~= nil
 end
 
+-- The selected pine has a rotated PrimaryPart: its local X axis is its trunk.
+-- Measure world extents so neither that pivot nor angled leaves redefine height.
+local function getTreeWorldBounds(model)
+	local minimum = Vector3.new(math.huge, math.huge, math.huge)
+	local maximum = Vector3.new(-math.huge, -math.huge, -math.huge)
+	local partCount = 0
+	for _, item in ipairs(model:GetDescendants()) do
+		if item:IsA("BasePart") then
+			local x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22 = item.CFrame:GetComponents()
+			local half = item.Size * 0.5
+			local extent = Vector3.new(
+				math.abs(r00) * half.X + math.abs(r01) * half.Y + math.abs(r02) * half.Z,
+				math.abs(r10) * half.X + math.abs(r11) * half.Y + math.abs(r12) * half.Z,
+				math.abs(r20) * half.X + math.abs(r21) * half.Y + math.abs(r22) * half.Z
+			)
+			local position = Vector3.new(x, y, z)
+			local partMinimum = position - extent
+			local partMaximum = position + extent
+			minimum = Vector3.new(
+				math.min(minimum.X, partMinimum.X),
+				math.min(minimum.Y, partMinimum.Y),
+				math.min(minimum.Z, partMinimum.Z)
+			)
+			maximum = Vector3.new(
+				math.max(maximum.X, partMaximum.X),
+				math.max(maximum.Y, partMaximum.Y),
+				math.max(maximum.Z, partMaximum.Z)
+			)
+			partCount += 1
+		end
+	end
+	if partCount == 0 then
+		return nil
+	end
+	local size = maximum - minimum
+	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 or size.Magnitude >= math.huge then
+		return nil
+	end
+	return (minimum + maximum) * 0.5, size, minimum
+end
+
+local function trunkUpAlignment(model)
+	local trunk = model.PrimaryPart
+	if not trunk then
+		return nil
+	end
+	local size = trunk.Size
+	local axis
+	if size.X >= size.Y and size.X >= size.Z then
+		axis = trunk.CFrame.RightVector
+	elseif size.Y >= size.Z then
+		axis = trunk.CFrame.UpVector
+	else
+		axis = trunk.CFrame.LookVector
+	end
+	return math.abs(axis:Dot(Vector3.yAxis))
+end
+
+local function prepareTree(model, targetHeight, x, z, yaw)
+	local _, originalSize = getTreeWorldBounds(model)
+	if not originalSize then
+		return false
+	end
+	local ok = pcall(function()
+		model:ScaleTo(model:GetScale() * (targetHeight / originalSize.Y))
+		local sourceCenter, size = getTreeWorldBounds(model)
+		if not sourceCenter then
+			error("Pine has no usable world bounds after scaling")
+		end
+		local center = Vector3.new(x, GROUND_Y + size.Y * 0.5, z)
+		-- Apply a world-space delta; retain the template's intrinsic pivot rotation.
+		model:PivotTo(CFrame.new(center) * CFrame.Angles(0, yaw, 0)
+			* CFrame.new(-sourceCenter) * model:GetPivot())
+		local placedCenter, _, minimum = getTreeWorldBounds(model)
+		if not placedCenter then
+			error("Pine has no usable world bounds after placement")
+		end
+		local correction = Vector3.new(x - placedCenter.X, GROUND_Y - minimum.Y, z - placedCenter.Z)
+		model:PivotTo(CFrame.new(correction) * model:GetPivot())
+	end)
+	if not ok then
+		return false
+	end
+	local _, finalSize, minimum = getTreeWorldBounds(model)
+	local alignment = trunkUpAlignment(model)
+	if not finalSize or not alignment or alignment < 0.99
+		or math.abs(finalSize.Y - targetHeight) > 0.05
+		or finalSize.Y < 17.95 or finalSize.Y > 24.05
+		or math.abs(minimum.Y - GROUND_Y) > 0.05 then
+		return false
+	end
+	model:SetAttribute("VerifiedWorldHeight", finalSize.Y)
+	model:SetAttribute("VerifiedTrunkUpAlignment", alignment)
+	model:SetAttribute("VerifiedGroundY", minimum.Y)
+	return true
+end
+
 local function anchorModel(model, collide, castShadow)
 	for _, item in ipairs(model:GetDescendants()) do
 		if item:IsA("BasePart") then
@@ -288,19 +385,12 @@ local function replaceForest(house, template)
 	local built = 0
 	for index, position in ipairs(candidatePositions()) do
 		local tree = cloneAsModel(template, string.format("QuentyPine_%02d", index))
-		if not tree or not scaleModelHeight(tree, rng:NextNumber(38, 43)) then
+		local targetHeight = rng:NextNumber(18, 24)
+		local yaw = rng:NextNumber(0, math.pi * 2)
+		if not tree or not prepareTree(tree, targetHeight, position[1], position[2], yaw) then
 			if tree then tree:Destroy() end
 			staging:Destroy()
-			warn("OutdoorDecor: selected pine model could not be cloned or scaled; retaining the existing forest.")
-			return 0
-		end
-		local _, size = getBounds(tree)
-		local center = Vector3.new(position[1], GROUND_Y + size.Y / 2, position[2])
-		-- Half-turn alternate trees around world-up; keep their trunks grounded and crowns upright.
-		local yaw = rng:NextNumber(0, math.pi * 2) + (index % 2 == 0 and math.pi or 0)
-		if not orientBoundsAt(tree, center, yaw) then
-			tree:Destroy()
-			staging:Destroy()
+			warn("OutdoorDecor: selected pine failed its scale, grounding, or upright checks; retaining the existing forest.")
 			return 0
 		end
 		-- The selected evergreens are deliberately pass-through, including the trunk.

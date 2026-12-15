@@ -1,32 +1,22 @@
-# Runtime scripts
+# Исходные скрипты
 
-The scripts in this folder are source files for Roblox Studio. The companion
-modules live in `../Modules`.
+## Состав
+
+- `ServerBootstrap.server.lua` — серверная генерация дома/территории, ProximityPrompt, заряд фонаря, подбор батареек и серверная проверка взаимодействий.
+- `ClientController.client.lua` — HUD, подсказка `F`, мобильная кнопка и управление направлением фонаря.
+- `HolidayLights.client.lua` — анимация лампочек гирлянды.
+- `../Modules/GameConfig.lua` — общая настройка расстояния света, заряда, подсказок и Rojo-имён.
+- `../Modules/HouseBuilder.lua` — конструкция комнат/этажей и точки появления игроков.
+- `../Modules/OutdoorDecor.lua` — фонари, лес и гирлянда.
+- `BuildPlace.ps1` / `SyncPlaceSources.ps1` — обновляют Luau в существующем `.rbxlx`, сохраняя сцену и шаблоны моделей.
+- `Install-Rojo.ps1` / `Start-Rojo.ps1` — проверенная установка локального Rojo и запуск его сервера.
 
 ## Roblox hierarchy
 
-- Copy `Modules` to `ReplicatedStorage/Modules`.
-- Place `ServerBootstrap.server.lua` in `ServerScriptService`.
-- Place `ClientController.client.lua` in `StarterPlayer/StarterPlayerScripts`.
-- Start a server play session so the server builds the house and registers its
-  proximity prompts.
+`default.project.json` maps these sources to `ReplicatedStorage/Modules`, `ServerScriptService/GameRuntime` and `StarterPlayer/StarterPlayerScripts`. It intentionally leaves unrelated Studio instances unmanaged, so the scene and Toolbox templates in the place file remain there. The editable scene is stored in `Game/Roblox_Horror_Game.rbxlx`.
 
-`ServerBootstrap` owns charge, battery pickups, prompt validation, and the
-shared house state. The flashlight beam and HUD run locally for each player.
-`HouseBuilder` generates a three-level house with stairwells, rooms, furniture,
-drawers, doors, and battery placements. All generated parts are original
-primitive geometry; no Toolbox models, sound IDs, or external assets are
-silently loaded.
+Use the Rojo server/plugin for live source edits. Use `BuildPlace.ps1` to embed updated Luau sources into the saved complete place. Do not build the partial Rojo project over the full place path.
 
-## Current limits
+## Validation
 
-- Roblox Studio Play Test has not been run from these source files yet.
-- The map uses procedural Parts and materials. It still needs authored licensed
-  furniture meshes, textures, and a visual pass inside Studio.
-- Sound effects and ambience are not wired in. Add audio assets you have rights
-  to use, then attach spatial `Sound` instances to doors, drawers, lamps, and
-  environmental emitters.
-- A title screen, pause menu, settings, and saved progression are not included.
-
-The server validates interaction distance and owns battery charge. Client
-requests can only toggle the flashlight; a client cannot grant itself batteries.
+The scripts and Rojo mappings are synchronized into the existing XML place by `SyncPlaceSources.ps1`. Server play testing and two-client verification must be done through Roblox Studio; read `PROJECT_STATUS.md` for the latest tested status before relying on a feature.

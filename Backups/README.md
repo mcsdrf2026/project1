@@ -1,5 +1,5 @@
-# Backups
+# Резервные копии
 
-Create a dated copy of the current `.rbxlx` and source tree here before major
-changes. The initial place was built from source on 2026-12-14; no subsequent
-major edits have required a backup yet.
+`Roblox_Horror_Game_for_school_final_2026-12-15.rbxlx` — полная копия основного места после синхронизации всех исходников Luau. Она сохраняет модели и открывается напрямую в Roblox Studio без Rojo. Её размер и SHA-256 совпадают с основным файлом.
+
+Файлы с `Before_...` — датированные снимки предыдущих этапов. Для демонстрации используйте актуальный полный проект в `Game/` либо указанную полную финальную копию.

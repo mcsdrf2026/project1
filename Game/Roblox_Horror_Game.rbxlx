@@ -133,17 +133,17 @@
 			<Properties>
 				<CoordinateFrame name="CFrame">
 					<X>0.844004273</X>
-					<Y>16.8743801</Y>
-					<Z>1.18540001</Z>
+					<Y>17.6156406</Y>
+					<Z>2.11197639</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>-0</R02>
 					<R10>-0</R10>
-					<R11>0.780868828</R11>
-					<R12>0.624695063</R12>
+					<R11>0.780869067</R11>
+					<R12>0.624694765</R12>
 					<R20>0</R20>
-					<R21>-0.624695063</R21>
-					<R22>0.780868828</R22>
+					<R21>-0.624694765</R21>
+					<R22>0.780869067</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
@@ -151,8 +151,8 @@
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
 					<X>0.844004273</X>
-					<Y>4.46930122</Y>
-					<Z>-14.3209486</Z>
+					<Y>16.8743801</Y>
+					<Z>1.18540001</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -300,6 +300,610 @@ gcLgc4RKxr21zq2UlJSM]]></BinaryString>
 				<UniqueId name="UniqueId">3eb8d850580c86c70b31b724000003e9</UniqueId>
 			</Properties>
 		</Item>
+		<Item class="Tool" referent="RBX2F940D2428F3435C9225ED1A28334B1A">
+			<Properties>
+				<bool name="CanBeDropped">false</bool>
+				<bool name="Enabled">true</bool>
+				<CoordinateFrame name="Grip">
+					<X>0</X>
+					<Y>0</Y>
+					<Z>0</Z>
+					<R00>1</R00>
+					<R01>0</R01>
+					<R02>0</R02>
+					<R10>0</R10>
+					<R11>1</R11>
+					<R12>0</R12>
+					<R20>0</R20>
+					<R21>0</R21>
+					<R22>1</R22>
+				</CoordinateFrame>
+				<bool name="ManualActivationOnly">false</bool>
+				<bool name="RequiresHandle">false</bool>
+				<string name="ToolTip">Basic Flashlight</string>
+				<Content name="TextureContent">
+					<null></null>
+				</Content>
+				<Content name="ExplorerIconContent">
+					<null></null>
+				</Content>
+				<token name="LevelOfDetail">0</token>
+				<CoordinateFrame name="ModelMeshCFrame">
+					<X>0</X>
+					<Y>0</Y>
+					<Z>0</Z>
+					<R00>1</R00>
+					<R01>0</R01>
+					<R02>0</R02>
+					<R10>0</R10>
+					<R11>1</R11>
+					<R12>0</R12>
+					<R20>0</R20>
+					<R21>0</R21>
+					<R22>1</R22>
+				</CoordinateFrame>
+				<SharedString name="ModelMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				<Vector3 name="ModelMeshSize">
+					<X>0</X>
+					<Y>0</Y>
+					<Z>0</Z>
+				</Vector3>
+				<token name="ModelStreamingMode">0</token>
+				<bool name="NeedsPivotMigration">false</bool>
+				<Ref name="PrimaryPart">null</Ref>
+				<float name="ScaleFactor">1</float>
+				<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				<SharedString name="SlimNormalizationData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				<OptionalCoordinateFrame name="WorldPivotData">
+					<CFrame>
+						<X>0.844004273</X>
+						<Y>16.8743801</Y>
+						<Z>1.18540001</Z>
+						<R00>1</R00>
+						<R01>0</R01>
+						<R02>0</R02>
+						<R10>0</R10>
+						<R11>1</R11>
+						<R12>0</R12>
+						<R20>0</R20>
+						<R21>0</R21>
+						<R22>1</R22>
+					</CFrame>
+				</OptionalCoordinateFrame>
+				<BinaryString name="AttributesSerialize"></BinaryString>
+				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+				<bool name="DefinesCapabilities">false</bool>
+				<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+				<string name="Name">Flashlight</string>
+				<BinaryString name="SerializedOverrides"></BinaryString>
+				<int64 name="SourceAssetId">122987425799103</int64>
+				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				<UniqueId name="UniqueId">2d0e081294add2680b32fd4300002f47</UniqueId>
+			</Properties>
+			<Item class="MeshPart" referent="RBX5FC616618E374CA9927B295622930762">
+				<Properties>
+					<bool name="DoubleSided">true</bool>
+					<bool name="HasJointOffset">false</bool>
+					<bool name="HasSkinnedMesh">false</bool>
+					<Vector3 name="InitialSize">
+						<X>0.0703125969</X>
+						<Y>0.0703125969</Y>
+						<Z>0.426268995</Z>
+					</Vector3>
+					<Vector3 name="JointOffset">
+						<X>0</X>
+						<Y>0</Y>
+						<Z>0</Z>
+					</Vector3>
+					<Content name="MeshContent">
+						<uri>rbxassetid://3297095920</uri>
+					</Content>
+					<BinaryString name="PhysicsData"></BinaryString>
+					<token name="RenderFidelity">1</token>
+					<Content name="TextureContent">
+						<uri>rbxassetid://3297097809</uri>
+					</Content>
+					<int name="VertexCount">944</int>
+					<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<token name="FluidFidelityInternal">0</token>
+					<bool name="InertiaMigrated">false</bool>
+					<SharedString name="PhysicalConfigData">NjPHlffMVee905cj6TGkHQ==</SharedString>
+					<Vector3 name="UnscaledCofm">
+						<X>-2.00756644e-19</X>
+						<Y>-2.41186376e-19</Y>
+						<Z>-0.0184400938</Z>
+					</Vector3>
+					<Vector3 name="UnscaledVolInertiaDiags">
+						<X>1.68580427e-05</X>
+						<Y>1.68580427e-05</Y>
+						<Z>4.42795084e-07</Z>
+					</Vector3>
+					<Vector3 name="UnscaledVolInertiaOffDiags">
+						<X>7.33433487e-24</X>
+						<Y>-4.36494756e-23</Y>
+						<Z>8.65371956e-23</Z>
+					</Vector3>
+					<float name="UnscaledVolume">0.00105052127</float>
+					<bool name="Anchored">false</bool>
+					<bool name="AudioCanCollide">true</bool>
+					<float name="BackParamA">-0.5</float>
+					<float name="BackParamB">0.5</float>
+					<token name="BackSurface">0</token>
+					<token name="BackSurfaceInput">0</token>
+					<float name="BottomParamA">-0.5</float>
+					<float name="BottomParamB">0.5</float>
+					<token name="BottomSurface">0</token>
+					<token name="BottomSurfaceInput">0</token>
+					<CoordinateFrame name="CFrame">
+						<X>0.776486337</X>
+						<Y>16.4244137</Y>
+						<Z>1.18370128</Z>
+						<R00>1.00000036</R00>
+						<R01>-3.02477474e-08</R01>
+						<R02>2.32830644e-09</R02>
+						<R10>-5.91583245e-08</R10>
+						<R11>1.00000036</R11>
+						<R12>-1.16063845e-07</R12>
+						<R20>2.79396772e-09</R20>
+						<R21>-5.78601309e-08</R21>
+						<R22>1</R22>
+					</CoordinateFrame>
+					<bool name="CanCollide">false</bool>
+					<bool name="CanQuery">false</bool>
+					<bool name="CanTouch">false</bool>
+					<bool name="CastShadow">false</bool>
+					<string name="CollisionGroup">Default</string>
+					<int name="CollisionGroupId">0</int>
+					<Color3uint8 name="Color3uint8">4294902015</Color3uint8>
+					<PhysicalProperties name="CustomPhysicalProperties">
+						<CustomPhysics>false</CustomPhysics>
+					</PhysicalProperties>
+					<bool name="EnableFluidForces">false</bool>
+					<float name="FrontParamA">-0.5</float>
+					<float name="FrontParamB">0.5</float>
+					<token name="FrontSurface">0</token>
+					<token name="FrontSurfaceInput">0</token>
+					<float name="LeftParamA">-0.5</float>
+					<float name="LeftParamB">0.5</float>
+					<token name="LeftSurface">0</token>
+					<token name="LeftSurfaceInput">0</token>
+					<bool name="Locked">true</bool>
+					<bool name="Massless">true</bool>
+					<token name="Material">1040</token>
+					<string name="MaterialVariantSerialized"></string>
+					<CoordinateFrame name="PivotOffset">
+						<X>0</X>
+						<Y>0</Y>
+						<Z>0</Z>
+						<R00>1</R00>
+						<R01>0</R01>
+						<R02>0</R02>
+						<R10>0</R10>
+						<R11>1</R11>
+						<R12>0</R12>
+						<R20>0</R20>
+						<R21>0</R21>
+						<R22>1</R22>
+					</CoordinateFrame>
+					<float name="Reflectance">0</float>
+					<float name="RightParamA">-0.5</float>
+					<float name="RightParamB">0.5</float>
+					<token name="RightSurface">0</token>
+					<token name="RightSurfaceInput">0</token>
+					<int name="RootPriority">0</int>
+					<Vector3 name="RotVelocity">
+						<X>0</X>
+						<Y>0</Y>
+						<Z>0</Z>
+					</Vector3>
+					<float name="TopParamA">-0.5</float>
+					<float name="TopParamB">0.5</float>
+					<token name="TopSurface">0</token>
+					<token name="TopSurfaceInput">0</token>
+					<float name="Transparency">0</float>
+					<Vector3 name="Velocity">
+						<X>0</X>
+						<Y>0</Y>
+						<Z>0</Z>
+					</Vector3>
+					<Vector3 name="size">
+						<X>0.323000014</X>
+						<Y>0.323000014</Y>
+						<Z>1.66100001</Z>
+					</Vector3>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Flashlight</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">11330939668</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">2d0e081294add2680b32fd4300002f48</UniqueId>
+				</Properties>
+				<Item class="Sound" referent="RBX23E9A290A9374D4F91A7363828D504D2">
+					<Properties>
+						<bool name="AcousticSimulationEnabled">true</bool>
+						<Content name="AudioContent">
+							<uri>rbxassetid://9114481073</uri>
+						</Content>
+						<NumberRange name="LoopRegion">0 60000 </NumberRange>
+						<bool name="Looped">false</bool>
+						<bool name="PlayOnRemove">false</bool>
+						<NumberRange name="PlaybackRegion">0 60000 </NumberRange>
+						<bool name="PlaybackRegionsEnabled">false</bool>
+						<float name="PlaybackSpeed">1</float>
+						<bool name="Playing">false</bool>
+						<float name="RollOffMaxDistance">10000</float>
+						<float name="RollOffMinDistance">10000</float>
+						<token name="RollOffMode">0</token>
+						<Ref name="SoundGroup">null</Ref>
+						<double name="TimePosition">0</double>
+						<float name="Volume">0.5</float>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">Button Sound</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">9114481260</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">2d0e081294add2680b32fd4300002f49</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="Part" referent="RBX0E49A0FACE08494EA05D3231AF9FC0C1">
+					<Properties>
+						<token name="shape">1</token>
+						<token name="formFactorRaw">1</token>
+						<bool name="Anchored">true</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">0</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>0.474840462</X>
+							<Y>17.278265</Y>
+							<Z>2.01264048</Z>
+							<R00>0.965899348</R00>
+							<R01>0.258804202</R01>
+							<R02>-0.00771408435</R02>
+							<R10>-0.25881201</R10>
+							<R11>0.965927958</R11>
+							<R12>-5.78578998e-08</R12>
+							<R20>0.00745127955</R20>
+							<R21>0.00199638517</R21>
+							<R22>0.999970257</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">false</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">false</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4294902015</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">false</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">true</bool>
+						<bool name="Massless">true</bool>
+						<token name="Material">1584</token>
+						<string name="MaterialVariantSerialized"></string>
+						<CoordinateFrame name="PivotOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">1</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">0</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">1</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>0.00100000005</X>
+							<Y>0.00100000005</Y>
+							<Z>0.00100000005</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">Holder</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">2d0e081294add2680b32fd4300002f4a</UniqueId>
+					</Properties>
+					<Item class="WeldConstraint" referent="RBXD2818D65E65D4EB295B35F7F449E1BC9">
+						<Properties>
+							<CoordinateFrame name="CFrame0">
+								<X>0.506169319</X>
+								<Y>-0.748345613</Y>
+								<Z>-0.831241608</Z>
+								<R00>0.96589905</R00>
+								<R01>-0.258811891</R01>
+								<R02>0.00745126233</R02>
+								<R10>0.258804202</R10>
+								<R11>0.965927899</R11>
+								<R12>0.00199644081</R12>
+								<R20>-0.00771408388</R20>
+								<R21>5.77419996e-08</R21>
+								<R22>0.999970257</R22>
+							</CoordinateFrame>
+							<Ref name="Part0Internal">RBX0E49A0FACE08494EA05D3231AF9FC0C1</Ref>
+							<Ref name="Part1Internal">RBX5FC616618E374CA9927B295622930762</Ref>
+							<int name="State">3</int>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">WeldConstraint</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">2d0e081294add2680b32fd4300002f4b</UniqueId>
+						</Properties>
+					</Item>
+					<Item class="WeldConstraint" referent="RBX2441E289835B4FD9ABD6D696C0609359">
+						<Properties>
+							<CoordinateFrame name="CFrame0">
+								<X>0.499998093</X>
+								<Y>-0.75</Y>
+								<Z>-1.65916443</Z>
+								<R00>0.96592778</R00>
+								<R01>-0.258811891</R01>
+								<R02>-1.05132347e-08</R02>
+								<R10>0.258811861</R10>
+								<R11>0.965927839</R11>
+								<R12>-6.3318879e-08</R12>
+								<R20>2.65427023e-08</R20>
+								<R21>5.84405164e-08</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<Ref name="Part0Internal">RBX0E49A0FACE08494EA05D3231AF9FC0C1</Ref>
+							<Ref name="Part1Internal">RBX4713C1414AC44B61869DA186392B2827</Ref>
+							<int name="State">3</int>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">WeldConstraint</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">2d0e081294add2680b32fd4300002f4c</UniqueId>
+						</Properties>
+					</Item>
+				</Item>
+				<Item class="Part" referent="RBX4713C1414AC44B61869DA186392B2827">
+					<Properties>
+						<token name="shape">1</token>
+						<token name="formFactorRaw">1</token>
+						<bool name="Anchored">false</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">0</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>0.776484072</X>
+							<Y>16.4244137</Y>
+							<Z>0.355753779</Z>
+							<R00>0.999970615</R00>
+							<R01>-4.51542981e-08</R01>
+							<R02>-0.00771411089</R02>
+							<R10>-1.04308128e-07</R10>
+							<R11>1.00000036</R11>
+							<R12>-1.16298423e-07</R12>
+							<R20>0.00771411229</R20>
+							<R21>-5.72780507e-08</R21>
+							<R22>0.999970257</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">false</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">false</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4294902015</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">false</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">true</bool>
+						<bool name="Massless">true</bool>
+						<token name="Material">1584</token>
+						<string name="MaterialVariantSerialized"></string>
+						<CoordinateFrame name="PivotOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">1</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">0</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">1</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>0.00100000005</X>
+							<Y>0.00100000005</Y>
+							<Z>0.00100000005</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">Bulb</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">2d0e081294add2680b32fd4300002f4d</UniqueId>
+					</Properties>
+					<Item class="SpotLight" referent="RBX4FCDE4B095C445C198864422F2929012">
+						<Properties>
+							<float name="Angle">115</float>
+							<token name="Face">5</token>
+							<float name="Range">60</float>
+							<float name="Brightness">0.75</float>
+							<Color3 name="Color">
+								<R>1</R>
+								<G>1</G>
+								<B>1</B>
+							</Color3>
+							<bool name="Enabled">true</bool>
+							<bool name="Shadows">true</bool>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">SpotLight</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">2d0e081294add2680b32fd4300002f4e</UniqueId>
+						</Properties>
+					</Item>
+				</Item>
+			</Item>
+			<Item class="LocalScript" referent="RBX289AC9DD97E2480FADD17824984E50C6">
+				<Properties>
+					<ProtectedString name="Source"><![CDATA[--Dishings25.
+
+--Settings:
+local Turn_Speed = 10 --How Fast The Flashlight Should Rotate Along With The Camera.
+--
+
+--Setup:
+local Using = false --Do Not Edit.
+local Tool = script.Parent
+local Flashlight = Tool:WaitForChild("Flashlight")
+local Holder = Flashlight:WaitForChild("Holder")
+local Bulb = Flashlight:WaitForChild("Bulb")
+local Light = Bulb:WaitForChild("SpotLight")
+local Sound = Flashlight:WaitForChild("Button Sound")
+local Camera = workspace.CurrentCamera
+--
+
+--Code:
+game["Run Service"].RenderStepped:Connect(function(Time)
+	if Using then
+		Holder.CFrame = CFrame.new(Camera.CFrame.Position) * Holder.CFrame.Rotation
+		Holder.CFrame = Holder.CFrame:Lerp(Camera.CFrame,math.clamp(Turn_Speed * Time, 0, 1))
+	end
+end)
+
+Tool.Equipped:Connect(function()
+	Holder.CFrame = Camera.CFrame
+	Holder.CFrame = Holder.CFrame * CFrame.Angles(-90, 0, 0) --This Creates An Equip-Animatiom.
+	Using = true
+	if Light.Enabled then
+		Sound:Play()
+	end
+end)
+
+Tool.Unequipped:Connect(function()
+	Using = false
+	if Light.Enabled then
+		Sound:Play()
+	end
+end)
+
+Tool.Activated:Connect(function()
+	Light.Enabled = not Light.Enabled
+	Sound:Play()
+end)
+--]]></ProtectedString>
+					<bool name="Disabled">false</bool>
+					<Content name="LinkedSource"><null></null></Content>
+					<token name="RunContext">0</token>
+					<string name="ScriptGuid">{8878549E-6F45-4E32-B520-AD9B8EA53D6B}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">Handler ( Has Settings )</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">2d0e081294add2680b32fd4300002f4f</UniqueId>
+				</Properties>
+			</Item>
+		</Item>
 	</Item>
 	<Item class="TimerService" referent="RBX1754177F1900406F9380FD0101EF3179">
 		<Properties>
@@ -430,7 +1034,7 @@ gcLgc4RKxr21zq2UlJSM]]></BinaryString>
 			<bool name="BanningEnabled">true</bool>
 			<bool name="CharacterAutoLoads">true</bool>
 			<int name="MaxPlayersInternal">12</int>
-			<int name="PreferredPlayersInternal">0</int>
+			<int name="PreferredPlayersInternal">1</int>
 			<float name="RespawnTime">5</float>
 			<bool name="UseStrafingAnimations">false</bool>
 			<BinaryString name="AttributesSerialize"></BinaryString>
@@ -989,7 +1593,9 @@ renderState()
 					<UniqueId name="UniqueId">3eb8d850580c86c70b31b724000003e8</UniqueId>
 				</Properties>
 			</Item>
-		<Item class="LocalScript" referent="RBX7E5536A7FD7B43AF949166C566D47E31"><Properties><string name="Name">HolidayLights</string><bool name="Disabled">false</bool><ProtectedString name="Source"><![CDATA[-- Gentle per-client color cycling for the vetted holiday-light model.
+			<Item class="LocalScript" referent="RBX7E5536A7FD7B43AF949166C566D47E31">
+				<Properties>
+					<ProtectedString name="Source"><![CDATA[-- Gentle per-client color cycling for the vetted holiday-light model.
 -- The decoration model is geometry only; no Toolbox scripts are trusted or run.
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
@@ -1042,7 +1648,23 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 end)
-]]></ProtectedString></Properties></Item></Item>
+]]></ProtectedString>
+					<bool name="Disabled">false</bool>
+					<Content name="LinkedSource"><null></null></Content>
+					<token name="RunContext">0</token>
+					<string name="ScriptGuid">{0B3AD792-D377-4E37-A1BA-5E98697BB1E9}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">HolidayLights</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">2d0e081294add2680b32fd43000003e2</UniqueId>
+				</Properties>
+			</Item>
+		</Item>
 		<Item class="StarterCharacterScripts" referent="RBXE514FA22ED8F48D9BEFAEA357C5CAC23">
 			<Properties>
 				<BinaryString name="AttributesSerialize"></BinaryString>
@@ -1394,9 +2016,16 @@ local Config = {
 	MaximumCharge = 100,
 	BatteryPickupCharge = 45,
 	FlashlightDrainPerSecond = 0.25,
-	FlashlightRange = 76,
-	FlashlightBrightness = 7,
-	FlashlightAngle = 48,
+	-- A focused beam with a little near fill stays readable from the hand to
+	-- the far end of the house without widening the beam excessively.
+	FlashlightRange = 92,
+	FlashlightBrightness = 12,
+	FlashlightAngle = 42,
+	FlashlightNearFillRange = 9,
+	FlashlightNearFillBrightness = 0.55,
+	-- Toolbox models can override this with a ToolGrip CFrame attribute after
+	-- inspecting the asset's actual handle axis in Studio.
+	FlashlightGrip = CFrame.new(0, -0.15, -0.55),
 	FlashlightAimInterval = 0.1,
 	PromptDistance = 10,
 	InteractionCooldown = 0.45,
@@ -1407,6 +2036,8 @@ local Config = {
 	FlashlightToolName = "HandFlashlight",
 	FlashlightPickupName = "FlashlightPickup",
 	FlashlightAssetName = "FlashlightVisual",
+	FlashlightSourceAssetName = "Flashlight",
+	FlashlightAssetId = 122987425799103,
 }
 
 return table.freeze(Config)
@@ -2069,8 +2700,27 @@ function HouseBuilder.Build(workspace)
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Transparency = 1
-	spawn.CanCollide = false
+	spawn.CanCollide = true
 	spawn.Parent = house
+	-- Keep co-op spawns near the shared flashlight pickup while separating
+	-- characters around the porch approach. These invisible pads also provide
+	-- solid footing above the outdoor platform.
+	local coopSpawnPositions = {
+		Vector3.new(12, 0.45, -46),
+		Vector3.new(12, 0.45, -52),
+		Vector3.new(6, 0.45, -52),
+	}
+	for index, position in ipairs(coopSpawnPositions) do
+		local coOpSpawn = Instance.new("SpawnLocation")
+		coOpSpawn.Name = "CoopSpawn" .. index
+		coOpSpawn.Size = Vector3.new(4, 1, 4)
+		coOpSpawn.CFrame = CFrame.new(position)
+		coOpSpawn.Anchored = true
+		coOpSpawn.Neutral = true
+		coOpSpawn.Transparency = 1
+		coOpSpawn.CanCollide = true
+		coOpSpawn.Parent = house
+	end
 	return house
 end
 
@@ -2088,7 +2738,10 @@ return HouseBuilder
 					<UniqueId name="UniqueId">3eb8d850580c86c70b31b724000003e4</UniqueId>
 				<bool name="Disabled">false</bool></Properties>
 			</Item>
-		<Item class="ModuleScript" referent="RBX760C265AC3334CE6B49997FA9F875B20"><Properties><string name="Name">OutdoorDecor</string><bool name="Disabled">false</bool><ProtectedString name="Source"><![CDATA[-- Optional Toolbox decorations for the generated house. All imported content is
+			<Item class="ModuleScript" referent="RBX760C265AC3334CE6B49997FA9F875B20">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[-- Optional Toolbox decorations for the generated house. All imported content is
 -- cloned from audited ServerStorage templates and stripped of executable or
 -- interactive behavior before it is placed in the map.
 local ServerStorage = game:GetService("ServerStorage")
@@ -2200,6 +2853,103 @@ local function scaleModelHeight(model, targetHeight)
 		return false
 	end
 	return getBounds(model) ~= nil
+end
+
+-- The selected pine has a rotated PrimaryPart: its local X axis is its trunk.
+-- Measure world extents so neither that pivot nor angled leaves redefine height.
+local function getTreeWorldBounds(model)
+	local minimum = Vector3.new(math.huge, math.huge, math.huge)
+	local maximum = Vector3.new(-math.huge, -math.huge, -math.huge)
+	local partCount = 0
+	for _, item in ipairs(model:GetDescendants()) do
+		if item:IsA("BasePart") then
+			local x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22 = item.CFrame:GetComponents()
+			local half = item.Size * 0.5
+			local extent = Vector3.new(
+				math.abs(r00) * half.X + math.abs(r01) * half.Y + math.abs(r02) * half.Z,
+				math.abs(r10) * half.X + math.abs(r11) * half.Y + math.abs(r12) * half.Z,
+				math.abs(r20) * half.X + math.abs(r21) * half.Y + math.abs(r22) * half.Z
+			)
+			local position = Vector3.new(x, y, z)
+			local partMinimum = position - extent
+			local partMaximum = position + extent
+			minimum = Vector3.new(
+				math.min(minimum.X, partMinimum.X),
+				math.min(minimum.Y, partMinimum.Y),
+				math.min(minimum.Z, partMinimum.Z)
+			)
+			maximum = Vector3.new(
+				math.max(maximum.X, partMaximum.X),
+				math.max(maximum.Y, partMaximum.Y),
+				math.max(maximum.Z, partMaximum.Z)
+			)
+			partCount += 1
+		end
+	end
+	if partCount == 0 then
+		return nil
+	end
+	local size = maximum - minimum
+	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 or size.Magnitude >= math.huge then
+		return nil
+	end
+	return (minimum + maximum) * 0.5, size, minimum
+end
+
+local function trunkUpAlignment(model)
+	local trunk = model.PrimaryPart
+	if not trunk then
+		return nil
+	end
+	local size = trunk.Size
+	local axis
+	if size.X >= size.Y and size.X >= size.Z then
+		axis = trunk.CFrame.RightVector
+	elseif size.Y >= size.Z then
+		axis = trunk.CFrame.UpVector
+	else
+		axis = trunk.CFrame.LookVector
+	end
+	return math.abs(axis:Dot(Vector3.yAxis))
+end
+
+local function prepareTree(model, targetHeight, x, z, yaw)
+	local _, originalSize = getTreeWorldBounds(model)
+	if not originalSize then
+		return false
+	end
+	local ok = pcall(function()
+		model:ScaleTo(model:GetScale() * (targetHeight / originalSize.Y))
+		local sourceCenter, size = getTreeWorldBounds(model)
+		if not sourceCenter then
+			error("Pine has no usable world bounds after scaling")
+		end
+		local center = Vector3.new(x, GROUND_Y + size.Y * 0.5, z)
+		-- Apply a world-space delta; retain the template's intrinsic pivot rotation.
+		model:PivotTo(CFrame.new(center) * CFrame.Angles(0, yaw, 0)
+			* CFrame.new(-sourceCenter) * model:GetPivot())
+		local placedCenter, _, minimum = getTreeWorldBounds(model)
+		if not placedCenter then
+			error("Pine has no usable world bounds after placement")
+		end
+		local correction = Vector3.new(x - placedCenter.X, GROUND_Y - minimum.Y, z - placedCenter.Z)
+		model:PivotTo(CFrame.new(correction) * model:GetPivot())
+	end)
+	if not ok then
+		return false
+	end
+	local _, finalSize, minimum = getTreeWorldBounds(model)
+	local alignment = trunkUpAlignment(model)
+	if not finalSize or not alignment or alignment < 0.99
+		or math.abs(finalSize.Y - targetHeight) > 0.05
+		or finalSize.Y < 17.95 or finalSize.Y > 24.05
+		or math.abs(minimum.Y - GROUND_Y) > 0.05 then
+		return false
+	end
+	model:SetAttribute("VerifiedWorldHeight", finalSize.Y)
+	model:SetAttribute("VerifiedTrunkUpAlignment", alignment)
+	model:SetAttribute("VerifiedGroundY", minimum.Y)
+	return true
 end
 
 local function anchorModel(model, collide, castShadow)
@@ -2315,6 +3065,7 @@ end
 local function candidatePositions()
 	local positions = {}
 	local lampPoints = LAMP_POSITIONS
+	local maxTreeCount = 64
 	local function add(x, z)
 		if math.abs(x) > 154 or z < -144 or z > 144 then
 			return
@@ -2323,7 +3074,7 @@ local function candidatePositions()
 		if math.abs(x) < 68 and z > -54 and z < 52 then
 			return
 		end
-		if x * x + (z + 46) * (z + 46) < 32 * 32 then
+		if x * x + (z + 46) * (z + 46) < 48 * 48 then
 			return
 		end
 		if math.abs(x) < 18 and z > -122 and z < -52 then
@@ -2331,7 +3082,7 @@ local function candidatePositions()
 		end
 		for _, lamp in ipairs(lampPoints) do
 			local dx, dz = x - lamp[1], z - lamp[2]
-			if dx * dx + dz * dz < 22 * 22 then
+			if dx * dx + dz * dz < 25 * 25 then
 				return
 			end
 		end
@@ -2354,8 +3105,15 @@ local function candidatePositions()
 		end
 	end
 
-	-- Staggered rows read as a forest while keeping the selected broad canopies apart.
-	return positions
+	-- Staggered rows read as a forest. Sample evenly across the platform so trees
+	-- do not cluster around one side when the tree cap is reached.
+	local selected = {}
+	local count = math.min(maxTreeCount, #positions)
+	for index = 1, count do
+		local sourceIndex = count <= 1 and 1 or math.floor((index - 1) * (#positions - 1) / (count - 1)) + 1
+		table.insert(selected, positions[sourceIndex])
+	end
+	return selected
 end
 
 local function replaceForest(house, template)
@@ -2370,19 +3128,12 @@ local function replaceForest(house, template)
 	local built = 0
 	for index, position in ipairs(candidatePositions()) do
 		local tree = cloneAsModel(template, string.format("QuentyPine_%02d", index))
-		if not tree or not scaleModelHeight(tree, rng:NextNumber(42, 48)) then
+		local targetHeight = rng:NextNumber(18, 24)
+		local yaw = rng:NextNumber(0, math.pi * 2)
+		if not tree or not prepareTree(tree, targetHeight, position[1], position[2], yaw) then
 			if tree then tree:Destroy() end
 			staging:Destroy()
-			warn("OutdoorDecor: selected pine model could not be cloned or scaled; retaining the existing forest.")
-			return 0
-		end
-		local _, size = getBounds(tree)
-		local center = Vector3.new(position[1], GROUND_Y + size.Y / 2, position[2])
-		-- Half-turn alternate trees around world-up; keep their trunks grounded and crowns upright.
-		local yaw = rng:NextNumber(0, math.pi * 2) + (index % 2 == 0 and math.pi or 0)
-		if not orientBoundsAt(tree, center, yaw) then
-			tree:Destroy()
-			staging:Destroy()
+			warn("OutdoorDecor: selected pine failed its scale, grounding, or upright checks; retaining the existing forest.")
 			return 0
 		end
 		-- The selected evergreens are deliberately pass-through, including the trunk.
@@ -2607,7 +3358,20 @@ function OutdoorDecor.Build(house)
 end
 
 return OutdoorDecor
-]]></ProtectedString></Properties></Item></Item>
+]]></ProtectedString>
+					<string name="ScriptGuid">{EB54F6D7-45A9-4443-A4AD-DBECF215112F}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">OutdoorDecor</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">2d0e081294add2680b32fd43000003e3</UniqueId>
+				<bool name="Disabled">false</bool></Properties>
+			</Item>
+		</Item>
 	</Item>
 	<Item class="ServerScriptService" referent="RBX000005">
 		<Properties>
@@ -2628,6 +3392,7 @@ return OutdoorDecor
 -- Rojo mapping: Modules -> ReplicatedStorage/Modules; this Script -> ServerScriptService.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
@@ -2647,6 +3412,7 @@ remote.Parent = remoteFolder
 local states = {}
 local promptHooks = setmetatable({}, { __mode = "k" })
 local coolDowns = setmetatable({}, { __mode = "k" })
+local targetLocks = setmetatable({}, { __mode = "k" })
 local closedCFrames = setmetatable({}, { __mode = "k" })
 local toolHooks = setmetatable({}, { __mode = "k" })
 local AIM_INTERVAL = 0.1
@@ -2794,7 +3560,16 @@ local function removeUntrustedBehavior(instance)
 			or descendant:IsA("Light")
 			or descendant:IsA("ProximityPrompt")
 			or descendant:IsA("JointInstance")
-			or descendant:IsA("Constraint") then
+			or descendant:IsA("Constraint")
+			or descendant:IsA("ClickDetector")
+			or descendant:IsA("DragDetector")
+			or descendant:IsA("RemoteEvent")
+			or descendant:IsA("RemoteFunction")
+			or descendant:IsA("BindableEvent")
+			or descendant:IsA("BindableFunction")
+			or descendant:IsA("ParticleEmitter")
+			or descendant:IsA("Trail")
+			or descendant:IsA("Beam") then
 			descendant:Destroy()
 		end
 	end
@@ -2802,11 +3577,39 @@ end
 
 local function getFlashlightTemplate()
 	local sharedAssets = ReplicatedStorage:FindFirstChild("SharedAssets")
-	local template = sharedAssets and sharedAssets:FindFirstChild(Config.FlashlightAssetName)
-	if template and (template:IsA("Model") or template:IsA("BasePart")) then
+	local function supported(candidate)
+		return candidate:IsA("Model") or candidate:IsA("BasePart") or candidate:IsA("Tool")
+	end
+	local function findIn(container)
+		if not container then return nil end
+		for _, name in { Config.FlashlightAssetName, Config.FlashlightSourceAssetName } do
+			local candidate = container:FindFirstChild(name)
+			if candidate and supported(candidate) then return candidate end
+		end
+		for _, candidate in container:GetDescendants() do
+			if supported(candidate) then
+				local ok, sourceAssetId = pcall(function() return candidate.SourceAssetId end)
+				if ok and sourceAssetId == Config.FlashlightAssetId then return candidate end
+			end
+		end
+		return nil
+	end
+	local template = findIn(sharedAssets)
+	if template then return template end
+	local templates = ServerStorage:FindFirstChild("AssetTemplates")
+	template = findIn(templates)
+	if template then return template end
+	-- Studio currently stores the Toolbox import at Workspace/Flashlight. Move
+	-- this raw asset out of the playable map before cloning/sanitizing it.
+	template = findIn(workspace)
+	if template and template.Parent == workspace and template.Name == Config.FlashlightSourceAssetName then
+		local folder = templates or Instance.new("Folder")
+		folder.Name = "AssetTemplates"
+		folder.Parent = ServerStorage
+		template.Parent = folder
 		return template
 	end
-	return nil
+	return template
 end
 
 local function createFallbackFlashlight()
@@ -2842,16 +3645,44 @@ local function resolveFlashlightModel()
 		return createFallbackFlashlight()
 	end
 	local clone = template:Clone()
-	if clone:IsA("BasePart") then
+	if clone:IsA("Tool") then
+		local wrapper = Instance.new("Model")
+		wrapper.Name = Config.FlashlightAssetName
+		local assetGrip = clone.Grip
+		if assetGrip ~= CFrame.identity then wrapper:SetAttribute("ToolGrip", assetGrip) end
+		for _, child in clone:GetChildren() do child.Parent = wrapper end
+		clone:Destroy()
+		clone = wrapper
+	elseif clone:IsA("BasePart") then
 		local wrapper = Instance.new("Model")
 		clone.Parent = wrapper
 		wrapper.PrimaryPart = clone
 		clone = wrapper
+	elseif not clone:IsA("Model") then
+		clone:Destroy()
+		return createFallbackFlashlight()
 	end
 	clone.Name = Config.FlashlightAssetName
 	removeUntrustedBehavior(clone)
 	if not clone.PrimaryPart then
-		clone.PrimaryPart = clone:FindFirstChildWhichIsA("BasePart", true)
+		-- Prefer a named handle/body over an arbitrary accessory or lens part.
+		for _, preferredName in { "Handle", "FlashlightBody", "Body", "Main" } do
+			local candidate = clone:FindFirstChild(preferredName, true)
+			if candidate and candidate:IsA("BasePart") then
+				clone.PrimaryPart = candidate
+				break
+			end
+		end
+	end
+	if not clone.PrimaryPart then
+		local largestPart, largestVolume = nil, -1
+		for _, candidate in clone:GetDescendants() do
+			if candidate:IsA("BasePart") then
+				local volume = candidate.Size.X * candidate.Size.Y * candidate.Size.Z
+				if volume > largestVolume then largestPart, largestVolume = candidate, volume end
+			end
+		end
+		clone.PrimaryPart = largestPart
 	end
 	if not clone.PrimaryPart then
 		clone:Destroy()
@@ -2868,13 +3699,57 @@ local function buildFlashlightTool(sourceModel)
 	tool.CanBeDropped = false
 	tool.ManualActivationOnly = true
 	local sourcePrimary = sourceModel:IsA("BasePart") and sourceModel
-		or sourceModel.PrimaryPart or sourceModel:FindFirstChildWhichIsA("BasePart", true)
-	local sourceMuzzle = sourceModel:FindFirstChild("BeamOrigin", true)
-		or sourceModel:FindFirstChild("Muzzle", true)
-		or sourceModel:FindFirstChild("LightAttachment", true)
+		or sourceModel.PrimaryPart
+		or sourceModel:FindFirstChild("Handle", true)
+		or sourceModel:FindFirstChild("FlashlightBody", true)
+		or sourceModel:FindFirstChild("Body", true)
+		or sourceModel:FindFirstChildWhichIsA("BasePart", true)
 	local muzzleCFrame
-	if sourceMuzzle and sourceMuzzle:IsA("Attachment") and sourcePrimary then
-		muzzleCFrame = sourcePrimary.CFrame:ToObjectSpace(sourceMuzzle.WorldCFrame)
+	if sourcePrimary then
+		-- An asset can provide a correctly oriented lens attachment. Preserve its
+		-- local transform before the source model is converted into a Tool.
+		local sourceMuzzle = sourceModel:FindFirstChild("BeamOrigin", true)
+			or sourceModel:FindFirstChild("Muzzle", true)
+			or sourceModel:FindFirstChild("LightAttachment", true)
+			or sourceModel:FindFirstChild("LensAttachment", true)
+		if sourceMuzzle and sourceMuzzle:IsA("Attachment") then
+			muzzleCFrame = sourcePrimary.CFrame:ToObjectSpace(sourceMuzzle.WorldCFrame)
+		else
+			local configuredOffset = sourceModel:GetAttribute("BeamOriginOffset")
+			local configuredDirection = sourceModel:GetAttribute("BeamDirectionLocal")
+			if typeof(configuredOffset) == "Vector3" then
+				local direction = typeof(configuredDirection) == "Vector3" and configuredDirection or Vector3.new(0, 0, -1)
+				if direction.Magnitude < 0.01 then direction = Vector3.new(0, 0, -1) end
+				direction = direction.Unit
+				local up = math.abs(direction:Dot(Vector3.yAxis)) > 0.98 and Vector3.xAxis or Vector3.yAxis
+				muzzleCFrame = CFrame.lookAt(configuredOffset, configuredOffset + direction, up)
+			else
+				-- Many one-piece Toolbox flashlights have no attachments. Find a
+				-- named lens if present; otherwise use the negative end of the long axis.
+				local lensPart
+				for _, name in { "Lens", "FrontLens", "FlashlightLens", "Bulb" } do
+					local candidate = sourceModel:FindFirstChild(name, true)
+					if candidate and candidate:IsA("BasePart") then lensPart = candidate; break end
+				end
+				if lensPart then
+					local lensEdge = lensPart.CFrame * CFrame.new(0, 0, -math.max(lensPart.Size.Z / 2, 0.025))
+					muzzleCFrame = sourcePrimary.CFrame:ToObjectSpace(lensEdge)
+				else
+					local size = sourcePrimary.Size
+					local axis, halfLength
+					if size.X >= size.Y and size.X >= size.Z then
+						axis, halfLength = Vector3.new(-1, 0, 0), size.X / 2
+					elseif size.Y >= size.X and size.Y >= size.Z then
+						axis, halfLength = Vector3.new(0, -1, 0), size.Y / 2
+					else
+						axis, halfLength = Vector3.new(0, 0, -1), size.Z / 2
+					end
+					local origin = axis * math.max(halfLength, 0.25)
+					local up = math.abs(axis:Dot(Vector3.yAxis)) > 0.98 and Vector3.xAxis or Vector3.yAxis
+					muzzleCFrame = CFrame.lookAt(origin, origin + axis, up)
+				end
+			end
+		end
 	end
 	local sourceParts = {}
 	for _, descendant in sourceModel:GetDescendants() do
@@ -2918,8 +3793,8 @@ local function buildFlashlightTool(sourceModel)
 		end
 	end
 	local customGrip = sourceModel:GetAttribute("ToolGrip")
-	tool.Grip = typeof(customGrip) == "CFrame" and customGrip
-		or CFrame.new(0, -0.15, -0.55) * CFrame.Angles(math.rad(90), 0, 0)
+	if typeof(customGrip) ~= "CFrame" and sourcePrimary then customGrip = sourcePrimary:GetAttribute("ToolGrip") end
+	tool.Grip = typeof(customGrip) == "CFrame" and customGrip or Config.FlashlightGrip
 	local emitter = Instance.new("Attachment")
 	emitter.Name = "BeamOrigin"
 	emitter.CFrame = muzzleCFrame or CFrame.new(0, 0, -math.max(handle.Size.Z / 2, 0.3))
@@ -2934,6 +3809,16 @@ local function buildFlashlightTool(sourceModel)
 	beam.Shadows = true
 	beam.Enabled = false
 	beam.Parent = emitter
+	if Config.FlashlightNearFillBrightness > 0 then
+		local nearFill = Instance.new("PointLight")
+		nearFill.Name = "FlashlightNearFill"
+		nearFill.Range = Config.FlashlightNearFillRange
+		nearFill.Brightness = Config.FlashlightNearFillBrightness
+		nearFill.Color = beam.Color
+		nearFill.Shadows = false
+		nearFill.Enabled = false
+		nearFill.Parent = emitter
+	end
 	return tool
 end
 
@@ -2948,8 +3833,11 @@ local function findPlayerTool(player)
 end
 
 local function setToolEnabled(tool, enabled)
-	local beam = tool and tool:FindFirstChild("FlashlightBeam", true)
-	if beam and beam:IsA("SpotLight") then beam.Enabled = enabled end
+	if not tool then return end
+	for _, lightName in { "FlashlightBeam", "FlashlightNearFill" } do
+		local light = tool:FindFirstChild(lightName, true)
+		if light and light:IsA("Light") then light.Enabled = enabled end
+	end
 end
 
 local function setFlashlightEnabled(player, enabled)
@@ -3071,6 +3959,16 @@ local function onPrompt(player, prompt, target, kind)
 	local now = os.clock()
 	if now - (coolDowns[player] or 0) < Config.InteractionCooldown then return end
 	coolDowns[player] = now
+	-- Doors and drawers are shared world state. Prevent two players from
+	-- starting overlapping tweens that toggle the same object twice.
+	if kind == "Drawer" or kind == "Door" then
+		if targetLocks[target] then return end
+		local token = {}
+		targetLocks[target] = token
+		task.delay(0.55, function()
+			if targetLocks[target] == token then targetLocks[target] = nil end
+		end)
+	end
 	if kind == "Battery" then
 		local state = states[player]
 		if not state or not target.Parent then return end
@@ -16622,7 +17520,7 @@ AABTdHJpbmcgb2YgTGlnaHRzDgAAAFRvb2xib3hDcmVhdG9yAgcAAABMeWZ0aWFz]]></BinaryStrin
 			<BinaryString name="AttributesSerialize"><![CDATA[BQAAABQAAABSQlhfQmFja3VwQnJpZ2h0bmVzcwUAAIA/HgAAAFJCWF9CYWNrdXBFeHBvc3Vy
 ZUNvbXBlbnNhdGlvbgUAAAAAIQAAAFJCWF9MaWdodGluZ0NvbXBhdGliaWxpdHlNaWdyYXRl
 ZAMBJgAAAFJCWF9MaWdodGluZ1RlY2hub2xvZ3lVbmlmaWVkTWlncmF0aW9uAwEgAAAAUkJY
-X09yaWdpbmFsVGVjaG5vbG9neU9uRmlsZUxvYWQEAgAAAA==]]></BinaryString>
+X09yaWdpbmFsVGVjaG5vbG9neU9uRmlsZUxvYWQEAQAAAA==]]></BinaryString>
 			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 			<bool name="DefinesCapabilities">false</bool>
 			<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
@@ -18168,6 +19066,25 @@ AAAFAAAAU2NhbGUOfwAAAH8AAAB/AAAAUFJPUBMAAAARAAAAAAAAAPACAgAAAAQAAABUYWdz
 AQAAAABQUk9QGAAAABYAAAAAAAAA8AcCAAAACQAAAFRleHR1cmVJZAEAAAAAUFJPUCIAAAAg
 AAAAAAAAAPARAgAAAAsAAABWZXJ0ZXhDb2xvcg5/AAAAfwAAAH8AAABQUk5UFQAAAB0AAAAA
 AAAAOAADAAEA4AQBAAAAAAAAAAAAAQQDRU5EAAAAAAAJAAAAAAAAADwvcm9ibG94Pg==</SharedString>
+		<SharedString md5="NjPHlffMVee905cj6TGkHQ==">Q1NHUEhTCAAAAAIAKLUv/WDsCu0eAAQYCQAAAPC8AQAAOGxvAwAAcEALAAANABC97j9avj0+
+aosCAFVV1aoCcDmr69qt61DeunaqTi0AqrSqtG3bdrUAoNy2LgCcWrd2XbddWgCAem0LgJfb
+bV3bcgGAi4LAZ1F2q26qAvXUVmmqWlpt13V7tgXlrmvKW+2p221pFbWnFpSlVShvt1sAAAvE
+XbzKOcA88q8jPgz12zxcvlg761+8n+y/vLy8vLw8PDxw8c88vDw8CfSzPGrmT7xkRdo9PDzf
+A8Q8UF0/PJ45djraPQveTwAQLzfPWsk8zaUUvLy8PDw8PLw8QA/dPLkFf72mUAA9eYLnPFFd
+NLx+6788Ovlft0v02zwqj9I8f4WWOzw8PLy8vLs8PDye8Y+8Evj3PJE+D74Xgvi9b/gNPb48
+c080PNKP5zyoQtq9AkUAPbwSf7wgE908vET387zQ8Is8vPDRAb0YYyq8vD28vbw8vCf/8zy/
+Boy8CAAOPTz0K9s7rywGvT1VvqT5+zw8PTy8vLs8gcuoEWeSgpSy1wERqYAZ7ZI6kWQkIKYE
+koKksnWTqPCgp/wKOjRdhzJP0vq3kg3jZPsoMLFzwfxXfNZzodEt+LCPe+T3P7XqrEGsMvMc
+esI5Iid6kuXZQ+UvPa8702ReWcGZIbSvI1/aTBhHAmzOiF9+HtYW9vjDp62jGBq2KpxSoIvJ
+tIA/mXkRr+8/0ScevxML9MQ3/VwY4n/l9+kRo/KPrDJ0psU3v5p39qTnqW4U9xNPP+D9M+KO
+vN4nuDBmyIrzO+4T/H9cZi6473vdzk9DtVxHPDDHxzvYjp3txZ/4w4P/0JMaczVv5pJP1G6b
+DWLKr3t89BF2xIvKAb6QvdhSCqjA3ylMptL2vy2Jf1lXhB4Yzzl+T+JxU3/Is4hydMOz/nJ5
+9PfH8HVz8dwj/4rP2quccvsA1TjQjDZ8/gdsgFhu/oZfeNaZc5nRUOA33CQgU+745rI53KqR
+OHJy334memLsF2g+ocdjm4j5P3plkjpv+Ea9kF7zJz97x8zqqvtwndMjvN6Tuvn0M20w4s13
+vzDznvuB2qj+LAfYJ4yfyvxgDhOBDjBqYXjMExs+zMDrSr/Yd32VY05mQOk3vHXkgKuM3k1v
+CgjYKkbzdJO6V///z+l4j+n+xm+NMg987FB0bXr/kM7mvqOejorGeuna64IzfZEt7ycO14cT
+DEUUP2+dadP9H3084AB+vjGrA2uO3CKc4W/XaxleJUPM7/xqD3Dnj2+g31hZTOTt38TAxsm/
+/Rl7/qP3LmjYMu6I41r1teJpfD7FiviNgV8BEKGVdAGb2AsToJsC</SharedString>
 		<SharedString md5="ObA1XJhNoDcX+ZzUn3vuwQ==">Q1NHUEhTCAAAAAIAKLUv/WCIFr1YAOpmxBg6IF6bDtt0dhCxEKMp+RJdVnYqr8tIx+TQMRIl
 PUmlc3pSJR1oh8WZjVORodK0SPcUWt4Ryn1jFFPUO4oBggF/AY7TKcETYHl8ThKFS+k8SO3S
 qEscODXGzLEhtF06hHXtCjND4vk3AeY2nsSvpfDPDqXhOAfl9Slu2TaEKzIvedqGblgce+JN

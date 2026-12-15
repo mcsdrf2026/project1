@@ -2,6 +2,7 @@
 -- Rojo mapping: Modules -> ReplicatedStorage/Modules; this Script -> ServerScriptService.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
@@ -21,6 +22,7 @@ remote.Parent = remoteFolder
 local states = {}
 local promptHooks = setmetatable({}, { __mode = "k" })
 local coolDowns = setmetatable({}, { __mode = "k" })
+local targetLocks = setmetatable({}, { __mode = "k" })
 local closedCFrames = setmetatable({}, { __mode = "k" })
 local toolHooks = setmetatable({}, { __mode = "k" })
 local AIM_INTERVAL = 0.1
@@ -168,7 +170,16 @@ local function removeUntrustedBehavior(instance)
 			or descendant:IsA("Light")
 			or descendant:IsA("ProximityPrompt")
 			or descendant:IsA("JointInstance")
-			or descendant:IsA("Constraint") then
+			or descendant:IsA("Constraint")
+			or descendant:IsA("ClickDetector")
+			or descendant:IsA("DragDetector")
+			or descendant:IsA("RemoteEvent")
+			or descendant:IsA("RemoteFunction")
+			or descendant:IsA("BindableEvent")
+			or descendant:IsA("BindableFunction")
+			or descendant:IsA("ParticleEmitter")
+			or descendant:IsA("Trail")
+			or descendant:IsA("Beam") then
 			descendant:Destroy()
 		end
 	end
@@ -176,11 +187,39 @@ end
 
 local function getFlashlightTemplate()
 	local sharedAssets = ReplicatedStorage:FindFirstChild("SharedAssets")
-	local template = sharedAssets and sharedAssets:FindFirstChild(Config.FlashlightAssetName)
-	if template and (template:IsA("Model") or template:IsA("BasePart")) then
+	local function supported(candidate)
+		return candidate:IsA("Model") or candidate:IsA("BasePart") or candidate:IsA("Tool")
+	end
+	local function findIn(container)
+		if not container then return nil end
+		for _, name in { Config.FlashlightAssetName, Config.FlashlightSourceAssetName } do
+			local candidate = container:FindFirstChild(name)
+			if candidate and supported(candidate) then return candidate end
+		end
+		for _, candidate in container:GetDescendants() do
+			if supported(candidate) then
+				local ok, sourceAssetId = pcall(function() return candidate.SourceAssetId end)
+				if ok and sourceAssetId == Config.FlashlightAssetId then return candidate end
+			end
+		end
+		return nil
+	end
+	local template = findIn(sharedAssets)
+	if template then return template end
+	local templates = ServerStorage:FindFirstChild("AssetTemplates")
+	template = findIn(templates)
+	if template then return template end
+	-- Studio currently stores the Toolbox import at Workspace/Flashlight. Move
+	-- this raw asset out of the playable map before cloning/sanitizing it.
+	template = findIn(workspace)
+	if template and template.Parent == workspace and template.Name == Config.FlashlightSourceAssetName then
+		local folder = templates or Instance.new("Folder")
+		folder.Name = "AssetTemplates"
+		folder.Parent = ServerStorage
+		template.Parent = folder
 		return template
 	end
-	return nil
+	return template
 end
 
 local function createFallbackFlashlight()
@@ -216,16 +255,44 @@ local function resolveFlashlightModel()
 		return createFallbackFlashlight()
 	end
 	local clone = template:Clone()
-	if clone:IsA("BasePart") then
+	if clone:IsA("Tool") then
+		local wrapper = Instance.new("Model")
+		wrapper.Name = Config.FlashlightAssetName
+		local assetGrip = clone.Grip
+		if assetGrip ~= CFrame.identity then wrapper:SetAttribute("ToolGrip", assetGrip) end
+		for _, child in clone:GetChildren() do child.Parent = wrapper end
+		clone:Destroy()
+		clone = wrapper
+	elseif clone:IsA("BasePart") then
 		local wrapper = Instance.new("Model")
 		clone.Parent = wrapper
 		wrapper.PrimaryPart = clone
 		clone = wrapper
+	elseif not clone:IsA("Model") then
+		clone:Destroy()
+		return createFallbackFlashlight()
 	end
 	clone.Name = Config.FlashlightAssetName
 	removeUntrustedBehavior(clone)
 	if not clone.PrimaryPart then
-		clone.PrimaryPart = clone:FindFirstChildWhichIsA("BasePart", true)
+		-- Prefer a named handle/body over an arbitrary accessory or lens part.
+		for _, preferredName in { "Handle", "FlashlightBody", "Body", "Main" } do
+			local candidate = clone:FindFirstChild(preferredName, true)
+			if candidate and candidate:IsA("BasePart") then
+				clone.PrimaryPart = candidate
+				break
+			end
+		end
+	end
+	if not clone.PrimaryPart then
+		local largestPart, largestVolume = nil, -1
+		for _, candidate in clone:GetDescendants() do
+			if candidate:IsA("BasePart") then
+				local volume = candidate.Size.X * candidate.Size.Y * candidate.Size.Z
+				if volume > largestVolume then largestPart, largestVolume = candidate, volume end
+			end
+		end
+		clone.PrimaryPart = largestPart
 	end
 	if not clone.PrimaryPart then
 		clone:Destroy()
@@ -242,13 +309,57 @@ local function buildFlashlightTool(sourceModel)
 	tool.CanBeDropped = false
 	tool.ManualActivationOnly = true
 	local sourcePrimary = sourceModel:IsA("BasePart") and sourceModel
-		or sourceModel.PrimaryPart or sourceModel:FindFirstChildWhichIsA("BasePart", true)
-	local sourceMuzzle = sourceModel:FindFirstChild("BeamOrigin", true)
-		or sourceModel:FindFirstChild("Muzzle", true)
-		or sourceModel:FindFirstChild("LightAttachment", true)
+		or sourceModel.PrimaryPart
+		or sourceModel:FindFirstChild("Handle", true)
+		or sourceModel:FindFirstChild("FlashlightBody", true)
+		or sourceModel:FindFirstChild("Body", true)
+		or sourceModel:FindFirstChildWhichIsA("BasePart", true)
 	local muzzleCFrame
-	if sourceMuzzle and sourceMuzzle:IsA("Attachment") and sourcePrimary then
-		muzzleCFrame = sourcePrimary.CFrame:ToObjectSpace(sourceMuzzle.WorldCFrame)
+	if sourcePrimary then
+		-- An asset can provide a correctly oriented lens attachment. Preserve its
+		-- local transform before the source model is converted into a Tool.
+		local sourceMuzzle = sourceModel:FindFirstChild("BeamOrigin", true)
+			or sourceModel:FindFirstChild("Muzzle", true)
+			or sourceModel:FindFirstChild("LightAttachment", true)
+			or sourceModel:FindFirstChild("LensAttachment", true)
+		if sourceMuzzle and sourceMuzzle:IsA("Attachment") then
+			muzzleCFrame = sourcePrimary.CFrame:ToObjectSpace(sourceMuzzle.WorldCFrame)
+		else
+			local configuredOffset = sourceModel:GetAttribute("BeamOriginOffset")
+			local configuredDirection = sourceModel:GetAttribute("BeamDirectionLocal")
+			if typeof(configuredOffset) == "Vector3" then
+				local direction = typeof(configuredDirection) == "Vector3" and configuredDirection or Vector3.new(0, 0, -1)
+				if direction.Magnitude < 0.01 then direction = Vector3.new(0, 0, -1) end
+				direction = direction.Unit
+				local up = math.abs(direction:Dot(Vector3.yAxis)) > 0.98 and Vector3.xAxis or Vector3.yAxis
+				muzzleCFrame = CFrame.lookAt(configuredOffset, configuredOffset + direction, up)
+			else
+				-- Many one-piece Toolbox flashlights have no attachments. Find a
+				-- named lens if present; otherwise use the negative end of the long axis.
+				local lensPart
+				for _, name in { "Lens", "FrontLens", "FlashlightLens", "Bulb" } do
+					local candidate = sourceModel:FindFirstChild(name, true)
+					if candidate and candidate:IsA("BasePart") then lensPart = candidate; break end
+				end
+				if lensPart then
+					local lensEdge = lensPart.CFrame * CFrame.new(0, 0, -math.max(lensPart.Size.Z / 2, 0.025))
+					muzzleCFrame = sourcePrimary.CFrame:ToObjectSpace(lensEdge)
+				else
+					local size = sourcePrimary.Size
+					local axis, halfLength
+					if size.X >= size.Y and size.X >= size.Z then
+						axis, halfLength = Vector3.new(-1, 0, 0), size.X / 2
+					elseif size.Y >= size.X and size.Y >= size.Z then
+						axis, halfLength = Vector3.new(0, -1, 0), size.Y / 2
+					else
+						axis, halfLength = Vector3.new(0, 0, -1), size.Z / 2
+					end
+					local origin = axis * math.max(halfLength, 0.25)
+					local up = math.abs(axis:Dot(Vector3.yAxis)) > 0.98 and Vector3.xAxis or Vector3.yAxis
+					muzzleCFrame = CFrame.lookAt(origin, origin + axis, up)
+				end
+			end
+		end
 	end
 	local sourceParts = {}
 	for _, descendant in sourceModel:GetDescendants() do
@@ -292,8 +403,8 @@ local function buildFlashlightTool(sourceModel)
 		end
 	end
 	local customGrip = sourceModel:GetAttribute("ToolGrip")
-	tool.Grip = typeof(customGrip) == "CFrame" and customGrip
-		or CFrame.new(0, -0.15, -0.55) * CFrame.Angles(math.rad(90), 0, 0)
+	if typeof(customGrip) ~= "CFrame" and sourcePrimary then customGrip = sourcePrimary:GetAttribute("ToolGrip") end
+	tool.Grip = typeof(customGrip) == "CFrame" and customGrip or Config.FlashlightGrip
 	local emitter = Instance.new("Attachment")
 	emitter.Name = "BeamOrigin"
 	emitter.CFrame = muzzleCFrame or CFrame.new(0, 0, -math.max(handle.Size.Z / 2, 0.3))
@@ -308,6 +419,16 @@ local function buildFlashlightTool(sourceModel)
 	beam.Shadows = true
 	beam.Enabled = false
 	beam.Parent = emitter
+	if Config.FlashlightNearFillBrightness > 0 then
+		local nearFill = Instance.new("PointLight")
+		nearFill.Name = "FlashlightNearFill"
+		nearFill.Range = Config.FlashlightNearFillRange
+		nearFill.Brightness = Config.FlashlightNearFillBrightness
+		nearFill.Color = beam.Color
+		nearFill.Shadows = false
+		nearFill.Enabled = false
+		nearFill.Parent = emitter
+	end
 	return tool
 end
 
@@ -322,8 +443,11 @@ local function findPlayerTool(player)
 end
 
 local function setToolEnabled(tool, enabled)
-	local beam = tool and tool:FindFirstChild("FlashlightBeam", true)
-	if beam and beam:IsA("SpotLight") then beam.Enabled = enabled end
+	if not tool then return end
+	for _, lightName in { "FlashlightBeam", "FlashlightNearFill" } do
+		local light = tool:FindFirstChild(lightName, true)
+		if light and light:IsA("Light") then light.Enabled = enabled end
+	end
 end
 
 local function setFlashlightEnabled(player, enabled)
@@ -445,6 +569,16 @@ local function onPrompt(player, prompt, target, kind)
 	local now = os.clock()
 	if now - (coolDowns[player] or 0) < Config.InteractionCooldown then return end
 	coolDowns[player] = now
+	-- Doors and drawers are shared world state. Prevent two players from
+	-- starting overlapping tweens that toggle the same object twice.
+	if kind == "Drawer" or kind == "Door" then
+		if targetLocks[target] then return end
+		local token = {}
+		targetLocks[target] = token
+		task.delay(0.55, function()
+			if targetLocks[target] == token then targetLocks[target] = nil end
+		end)
+	end
 	if kind == "Battery" then
 		local state = states[player]
 		if not state or not target.Parent then return end

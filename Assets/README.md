@@ -1,12 +1,12 @@
-# Asset status
+# Модели и внешние ресурсы
 
-The selected Creator Store assets are:
+Шаблоны выбранных Roblox Creator Store моделей встроены в полный файл `../Game/Roblox_Horror_Game.rbxlx` в `ServerStorage/AssetTemplates`. Они сохраняются вместе с местом и не загружаются из домашней папки.
 
-- `Victorian Lamp Post` — KagiwaraKunn, asset `10245359290`.
-- `Pine Tree` — Quenty, asset `183435411`.
-- `String of Lights` — Lyftias, asset `1220949460`.
+- `Victorian Lamp Post` — asset `10245359290`; скрипт освещения создаёт проект собственные PointLight.
+- `Pine Tree` — Quenty, asset `183435411`; код выставляет деревья вертикально и уменьшает их до 18–24 studs.
+- `String of Lights` — Lyftias, asset `1220949460`; код анимирует цвета гирлянды.
+- `Realistic Flashlight 2` — TheRealDishings, asset `122987425799103`; игровая система забирает из модели геометрию, удаляет сторонние скрипты, звуки и свет, затем закрепляет собственный направленный SpotLight.
 
-They have not yet been imported into `ServerStorage/AssetTemplates`. The place
-source is configured to clone audited geometry-only templates there; it keeps
-the existing procedural forest and lamps until those templates are present.
-Do not run Toolbox scripts from imported assets.
+Сетчатая геометрия и текстуры Roblox представлены в месте content ID. На другом ПК они загружаются с серверов Roblox, поэтому нужен интернет и доступ аккаунта к этим ресурсам. Локальных текстур или пользовательских аудиофайлов, критичных для запуска игры, проект не использует.
+
+Rojo plugin — отдельный инструмент разработчика: зафиксированная версия `7.7.1` хранится в `../Tools/Rojo.rbxm`; установщик проверяет SHA-256 и копирует плагин в локальную папку Studio.

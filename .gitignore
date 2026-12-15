@@ -1,5 +1,7 @@
 work/
+.tools/
 *.tmp
 *.log
 *.bak
 *.rbxlx.lock
+*.rojo-check.rbxlx

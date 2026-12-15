@@ -641,8 +641,27 @@ function HouseBuilder.Build(workspace)
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Transparency = 1
-	spawn.CanCollide = false
+	spawn.CanCollide = true
 	spawn.Parent = house
+	-- Keep co-op spawns near the shared flashlight pickup while separating
+	-- characters around the porch approach. These invisible pads also provide
+	-- solid footing above the outdoor platform.
+	local coopSpawnPositions = {
+		Vector3.new(12, 0.45, -46),
+		Vector3.new(12, 0.45, -52),
+		Vector3.new(6, 0.45, -52),
+	}
+	for index, position in ipairs(coopSpawnPositions) do
+		local coOpSpawn = Instance.new("SpawnLocation")
+		coOpSpawn.Name = "CoopSpawn" .. index
+		coOpSpawn.Size = Vector3.new(4, 1, 4)
+		coOpSpawn.CFrame = CFrame.new(position)
+		coOpSpawn.Anchored = true
+		coOpSpawn.Neutral = true
+		coOpSpawn.Transparency = 1
+		coOpSpawn.CanCollide = true
+		coOpSpawn.Parent = house
+	end
 	return house
 end
 
